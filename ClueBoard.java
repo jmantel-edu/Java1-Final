@@ -80,7 +80,7 @@ public class ClueBoard extends JPanel {
             {19, 5},// Conservatory
             {16, 10}, {16, 13}, {18, 7}, {18, 16}, // Ballroom
             {17, 18}, // Kitchen
-            {8, 17}, 
+            {8, 17}, {12, 15} // Dining Room
         };
         for (int[] d : doors) {
             board[d[0]][d[1]] = 3;
