@@ -1,0 +1,165 @@
+import java.awt.*;
+import java.util.ArrayList;
+
+public class PlayerPiece extends GamePiece {
+    private String color;
+    ArrayList<int[]> path = new ArrayList<int[]>();
+    ArrayList<int[]> visited = new ArrayList<int[]>();
+    int[] start = new int[2];
+    int[] end = new int[2];
+
+    public PlayerPiece(String name, int row, int col, String color) {
+        super(name, row, col);
+        this.color = color;
+    }
+
+    @Override
+    public void move(int newRow, int newCol) {
+        this.row = newRow;
+        this.col = newCol;
+    }
+
+    public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board) {
+        this.path.clear();
+        this.visited.clear();
+
+        this.start = new int[]{this.row, this.col, 0}; // {row, col, steps}
+        this.visited.add(this.start);
+        this.path.add(0, this.start);
+
+        while (this.path.size() > 0) {
+            int[] curr = this.path.get(this.path.size() - 1);
+            int r = curr[0];
+            int c = curr[1];
+            int steps = curr[2];
+
+            if (steps < diceRoll) {
+                if (canMove(r, c, r - 1, c, board) && !this.checkVisited(r - 1, c)) {
+                    this.path.add(0, new int[]{r - 1, c, steps + 1});
+                    this.visited.add(0, new int[]{r - 1, c, steps + 1});
+                }
+
+                if (canMove(r, c, r + 1, c, board) && !this.checkVisited(r + 1, c)) {
+                    this.path.add(0, new int[]{r + 1, c, steps + 1});
+                    this.visited.add(0, new int[]{r + 1, c, steps + 1});
+                }
+
+                if (canMove(r, c, r, c - 1, board) && !this.checkVisited(r, c - 1)) {
+                    this.path.add(0, new int[]{r, c - 1, steps + 1});
+                    this.visited.add(0, new int[]{r, c - 1, steps + 1});
+                }
+
+                if (canMove(r, c, r, c + 1, board) && !this.checkVisited(r, c + 1)) {
+                    this.path.add(0, new int[]{r, c + 1, steps + 1});
+                    this.visited.add(0, new int[]{r, c + 1, steps + 1});
+                }
+            }
+            System.out.println(this.path);
+            this.path.remove(this.path.size() - 1);
+        }
+        this.visited.remove(this.visited.size() - 1);
+        
+        
+        ArrayList<int[]> maxMoves = new ArrayList<int[]>();
+        for (int[] pos : this.visited) {
+            int steps = pos[2];
+            int tileType = board[pos[0]][pos[1]];
+
+            if (steps == diceRoll || (steps > 0 && tileType == 1)) {
+                maxMoves.add(pos);
+            }
+        }
+
+        return maxMoves;
+    }
+
+    private boolean canMove(int fromR, int fromC, int toR, int toC, int[][] board) {
+        if (toR < 0 || toR >= board.length || toC < 0 || toC >= board[0].length) {
+            return false;
+        }
+
+        int fromTile = board[fromR][fromC];
+        int toTile = board[toR][toC];
+
+        if (toTile == 2 || toTile == 4) {
+            return false;
+        }
+
+        boolean fromRoom = (fromTile == 1 || fromTile == 6);
+        boolean toRoom = (toTile == 1 || toTile == 6);
+        boolean fromHall = (fromTile == 0 || fromTile == 5);
+        boolean toHall = (toTile == 0 || toTile == 5);
+
+        if ((fromRoom && toHall) || (fromHall && toRoom)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public boolean checkVisited(int row, int col) {
+        for (int[] pos : this.visited) {
+            if (pos[0] == row && pos[1] == col) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public void draw(Graphics2D g2, int tileSize) {
+        Color color_in = Color.decode(this.color);
+        // Smooth out curves and diagonal lines
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        int x = col * tileSize;
+        int y = row * tileSize;
+
+        // 1. Drop shadow at the base of the pawn
+        g2.setColor(new Color(0, 0, 0, 75));
+        g2.fillOval(x + 5, y + tileSize - 7, tileSize - 10, 5);
+
+        // 2. Pawn tapered body (trapezoid/triangle shape)
+        int[] bodyX = {
+            x + tileSize / 2,       // Top center (under head)
+            x + tileSize - 5,       // Bottom right
+            x + 5                   // Bottom left
+        };
+        int[] bodyY = {
+            y + 8,                  // Top center
+            y + tileSize - 4,       // Bottom right
+            y + tileSize - 4        // Bottom left
+        };
+
+        g2.setColor(color_in);
+        g2.fillPolygon(bodyX, bodyY, 3);
+        g2.setColor(Color.BLACK);
+        g2.setStroke(new BasicStroke(1.3f));
+        g2.drawPolygon(bodyX, bodyY, 3);
+
+        // 3. Pawn circular head
+        int headSize = tileSize / 2 - 2;
+        int headX = x + (tileSize - headSize) / 2;
+        int headY = y + 3;
+
+        g2.setColor(color_in);
+        g2.fillOval(headX, headY, headSize, headSize);
+        g2.setColor(Color.BLACK);
+        g2.drawOval(headX, headY, headSize, headSize);
+
+        // 4. Small white shine on the head for a 3D look
+        g2.setColor(new Color(255, 255, 255, 160));
+        g2.fillOval(headX + 3, headY + 2, 3, 3);
+
+        // Reset stroke so it doesn't affect other board drawings
+        g2.setStroke(new BasicStroke(1f));
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
+    }
+}

@@ -1,11 +1,20 @@
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class ClueBoard extends JPanel {
 
     private final int TILE_SIZE = 28;
     private final int ROWS = 25;
     private final int COLS = 24;
+    private PlayerPiece testPlayer;
+    private ArrayList<int[]> availableMoves = new ArrayList<>();    
+    private Map<String, String> primaryRoomDoorMap = new HashMap<>();
+    private Map<String, String> secondaryRoomDoorMap = new HashMap<>();
 
     // 0 = Hallway
     // 1 = Room
@@ -24,8 +33,80 @@ public class ClueBoard extends JPanel {
         ));
 
         createBoard();
-    }
+        initRoomDoorMaps();
+        testPlayer = new PlayerPiece("Miss Scarlett", 1, 16, "#DC1E1E");
+        if (board[testPlayer.getRow()][testPlayer.getCol()] == 1) {
+            // make the logic that test if a player is in a room find the coorisponding door and then
+            //  run the bfs from the door instead of the player location
+        }
+        availableMoves = testPlayer.getAvailableMoves(6, board);
+        addMouseListener(new MouseAdapter() {
+        @Override
+        public void mousePressed(MouseEvent e) {
+            int clickedCol = e.getX() / TILE_SIZE;
+            int clickedRow = e.getY() / TILE_SIZE;
 
+            // Only move if the clicked square is in availableMoves
+            for (int[] spot : availableMoves) {
+                if (spot[0] == clickedRow && spot[1] == clickedCol) {
+                    testPlayer.move(clickedRow, clickedCol);
+                    availableMoves = testPlayer.getAvailableMoves(6, board); // Roll again
+                    repaint();
+                    break;
+                }
+            }
+        }   
+        });
+    }
+    private void initRoomDoorMaps() {
+        // 1. STUDY: rows 0..3, cols 0..6 | 1 Door: "4,6"
+        mapRectToDoor(primaryRoomDoorMap, 0, 0, 4, 7, "4,6");
+
+        // 2. HALL: rows 0..6, cols 9..14 | Doors: "7,11" (primary), "4,8" (secondary)
+        mapRectToDoor(primaryRoomDoorMap, 0, 9, 7, 6, "7,11");
+        mapRectToDoor(secondaryRoomDoorMap, 0, 9, 7, 6, "4,8");
+
+        // 3. LOUNGE: rows 0..5, cols 17..23 | 1 Door: "6,17"
+        mapRectToDoor(primaryRoomDoorMap, 0, 17, 6, 7, "6,17");
+
+        // 4. LIBRARY: rows 6..10, cols 0..5 + bay (7..9, 6) | Doors: "8,7" (primary), "11,3" (secondary)
+        mapRectToDoor(primaryRoomDoorMap, 6, 0, 5, 6, "8,7");
+        mapRectToDoor(primaryRoomDoorMap, 7, 6, 3, 1, "8,7");
+        mapRectToDoor(secondaryRoomDoorMap, 6, 0, 5, 6, "11,3");
+        mapRectToDoor(secondaryRoomDoorMap, 7, 6, 3, 1, "11,3");
+
+        // 5. BILLIARD ROOM: rows 12..16, cols 0..5 | Doors: "11,1" (primary), "15,6" (secondary)
+        mapRectToDoor(primaryRoomDoorMap, 12, 0, 5, 6, "11,1");
+        mapRectToDoor(secondaryRoomDoorMap, 12, 0, 5, 6, "15,6");
+
+        // 6. CONSERVATORY: rows 19..23, cols 0..4 + corner (20..23, 5) | 1 Door: "18,4"
+        mapRectToDoor(primaryRoomDoorMap, 19, 0, 5, 5, "18,4");
+        mapRectToDoor(primaryRoomDoorMap, 20, 5, 4, 1, "18,4");
+
+        // 7. BALLROOM: rows 17..22, cols 8..15 + alcove (23..24, 10..13) | Doors: "16,9" (primary), "16,14" (secondary)
+        mapRectToDoor(primaryRoomDoorMap, 17, 8, 6, 8, "16,9");
+        mapRectToDoor(primaryRoomDoorMap, 23, 10, 2, 4, "16,9");
+        mapRectToDoor(secondaryRoomDoorMap, 17, 8, 6, 8, "16,14");
+        mapRectToDoor(secondaryRoomDoorMap, 23, 10, 2, 4, "16,14");
+
+        // 8. DINING ROOM: rows 9..14, cols 16..23 + notch (15, 19..23) | Doors: "8,17" (primary), "12,15" (secondary)
+        mapRectToDoor(primaryRoomDoorMap, 9, 16, 6, 8, "8,17");
+        mapRectToDoor(primaryRoomDoorMap, 15, 19, 1, 5, "8,17");
+        mapRectToDoor(secondaryRoomDoorMap, 9, 16, 6, 8, "12,15");
+        mapRectToDoor(secondaryRoomDoorMap, 15, 19, 1, 5, "12,15");
+
+        // 9. KITCHEN: rows 18..23, cols 18..23 | 1 Door: "17,19"
+        mapRectToDoor(primaryRoomDoorMap, 18, 18, 6, 6, "17,19");
+        
+    }
+    // Helper that populates every "row,col" key in a room block with its door value
+    private void mapRectToDoor(Map<String, String> map, int startRow, int startCol, int numRows, int numCols, String doorCoord) {
+        for (int r = startRow; r < startRow + numRows; r++) {
+            for (int c = startCol; c < startCol + numCols; c++) {
+                map.put(r + "," + c, doorCoord);
+            }
+        }
+    }
     private void createBoard() {
 
         // Start with hallways
@@ -212,6 +293,16 @@ public class ClueBoard extends JPanel {
         g2.drawString("START", 9 * TILE_SIZE + 2, 24 * TILE_SIZE + 16);
         g2.drawString("START", 2, 18 * TILE_SIZE + 16);
         g2.drawString("START", 2, 5 * TILE_SIZE + 16);
+        // Highlight available BFS spaces in translucent blue
+        g2.setColor(new Color(0, 180, 255, 110));
+        for (int[] spot : availableMoves) {
+            g2.fillRect(spot[1] * TILE_SIZE, spot[0] * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+        }
+
+        // Draw Miss Scarlett
+        if (testPlayer != null) {
+            testPlayer.draw(g2, TILE_SIZE);
+        }
     }
 
 
