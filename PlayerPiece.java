@@ -72,12 +72,14 @@ public class PlayerPiece extends GamePiece {
         return maxMoves;
     }
     public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board) {
+        DiceManager Dice = new DiceManager();
         this.path.clear();
         this.visited.clear();
-
+        
         this.start = new int[]{this.row, this.col, 0}; // {row, col, steps}
         this.visited.add(this.start);
         this.path.add(0, this.start);
+        diceRoll = Dice.rollDice();
 
         while (this.path.size() > 0) {
             int[] curr = this.path.get(this.path.size() - 1);

@@ -8,10 +8,11 @@ public class DiceManager {
     private int die2;
     private int total;
 
-    public void rollDice() {
+    public int rollDice() {
         this.die1 = random.nextInt(6) + 1;
         this.die2 = random.nextInt(6) + 1;
         total = die1 + die2;
+        return total;
     }
 
     public int getDie1() {
