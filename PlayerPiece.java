@@ -80,7 +80,10 @@ public class PlayerPiece extends GamePiece {
         this.visited.add(this.start);
         this.path.add(0, this.start);
         diceRoll = Dice.rollDice();
-
+        
+        System.out.println("Dice 1: " + Dice.getDie1());
+        System.out.println("Dice 2: " + Dice.getDie2());
+        System.out.println("Total Movement: " + Dice.getTotal() + "\n");
         while (this.path.size() > 0) {
             int[] curr = this.path.get(this.path.size() - 1);
             int r = curr[0];
