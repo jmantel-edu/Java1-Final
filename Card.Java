@@ -5,6 +5,14 @@ abstract class Card {
     
     @Override
     public String toString(){
-        return 
+        return this.name.toUpperCase() + ": " + effectDescription;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getDescription() {
+        return effectDescription;
     }
 }
