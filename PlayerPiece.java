@@ -18,7 +18,59 @@ public class PlayerPiece extends GamePiece {
         this.row = newRow;
         this.col = newCol;
     }
+    // 1. Overloaded method when starting from a room's exit door:
+    // Pass start1 = new int[]{doorRow, doorCol, 1} (the DOOR tile, with 1 step already used)
+    public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board, int[] start1) {
+        this.path.clear();
+        this.visited.clear();
 
+        // Also mark the player's current room tile as visited so BFS doesn't step back into the room they just left!
+        this.visited.add(new int[]{this.row, this.col, 0});
+
+        this.visited.add(start1);
+        this.path.add(0, start1);
+
+        while (this.path.size() > 0) {
+            int[] curr = this.path.get(this.path.size() - 1);
+            int r = curr[0];
+            int c = curr[1];
+            int steps = curr[2];
+
+            if (steps < diceRoll) {
+                if (canMove(r, c, r - 1, c, board) && !this.checkVisited(r - 1, c)) {
+                    this.path.add(0, new int[]{r - 1, c, steps + 1});
+                    this.visited.add(0, new int[]{r - 1, c, steps + 1});
+                }
+                if (canMove(r, c, r + 1, c, board) && !this.checkVisited(r + 1, c)) {
+                    this.path.add(0, new int[]{r + 1, c, steps + 1});
+                    this.visited.add(0, new int[]{r + 1, c, steps + 1});
+                }
+                if (canMove(r, c, r, c - 1, board) && !this.checkVisited(r, c - 1)) {
+                    this.path.add(0, new int[]{r, c - 1, steps + 1});
+                    this.visited.add(0, new int[]{r, c - 1, steps + 1});
+                }
+                if (canMove(r, c, r, c + 1, board) && !this.checkVisited(r, c + 1)) {
+                    this.path.add(0, new int[]{r, c + 1, steps + 1});
+                    this.visited.add(0, new int[]{r, c + 1, steps + 1});
+                }
+            }
+
+            this.path.remove(this.path.size() - 1);
+        }
+
+        // Filter: keep ONLY exact diceRoll tiles OR rooms entered along the way (excluding the starting room tile)
+        ArrayList<int[]> maxMoves = new ArrayList<int[]>();
+        for (int[] pos : this.visited) {
+            int steps = pos[2];
+            int tileType = board[pos[0]][pos[1]];
+
+            if (steps > 0 && (steps == diceRoll || tileType == 1 || tileType == 6)) {
+                maxMoves.add(pos);
+            }
+        }
+
+        return maxMoves;
+    }
     public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board) {
         this.path.clear();
         this.visited.clear();
@@ -54,7 +106,7 @@ public class PlayerPiece extends GamePiece {
                     this.visited.add(0, new int[]{r, c + 1, steps + 1});
                 }
             }
-            System.out.println(this.path);
+
             this.path.remove(this.path.size() - 1);
         }
         this.visited.remove(this.visited.size() - 1);
@@ -81,16 +133,20 @@ public class PlayerPiece extends GamePiece {
         int fromTile = board[fromR][fromC];
         int toTile = board[toR][toC];
 
+        // Never expand further once inside a room (1 or 6)
+        if (fromTile == 1 || fromTile == 6) {
+            return false;
+        }
+
+        // Blocked walls (2) and center "Clue" box (4)
         if (toTile == 2 || toTile == 4) {
             return false;
         }
 
-        boolean fromRoom = (fromTile == 1 || fromTile == 6);
-        boolean toRoom = (toTile == 1 || toTile == 6);
+        // Can't cross between hallway (0 or 5) and room (1 or 6) unless using a Door (3)
         boolean fromHall = (fromTile == 0 || fromTile == 5);
-        boolean toHall = (toTile == 0 || toTile == 5);
-
-        if ((fromRoom && toHall) || (fromHall && toRoom)) {
+        boolean toRoom = (toTile == 1 || toTile == 6);
+        if (fromHall && toRoom) {
             return false;
         }
 

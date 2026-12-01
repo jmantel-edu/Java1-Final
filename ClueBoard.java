@@ -34,12 +34,36 @@ public class ClueBoard extends JPanel {
 
         createBoard();
         initRoomDoorMaps();
-        testPlayer = new PlayerPiece("Miss Scarlett", 1, 16, "#DC1E1E");
+        testPlayer = new PlayerPiece("Miss Scarlett", 0, 16, "#DC1E1E");
+        updateAvailableMoves(6);
+        
         if (board[testPlayer.getRow()][testPlayer.getCol()] == 1) {
+            String key = testPlayer.getRow() + "," + testPlayer.getCol();
+
+            // Get primary exit door as int[]{row, col}
+            if (primaryRoomDoorMap.containsKey(key)) {
+                String[] parts = primaryRoomDoorMap.get(key).split(",");
+                int doorRow = Integer.parseInt(parts[0]);
+                int doorCol = Integer.parseInt(parts[1]);
+                System.out.println("HEREEE  ");
+                availableMoves = testPlayer.getAvailableMoves(6, board, new int[]{doorRow, doorCol, 0});
+            }
+
+            // Check if the room also has a second exit door
+            if (secondaryRoomDoorMap.containsKey(key)) {
+                String[] parts2 = secondaryRoomDoorMap.get(key).split(",");
+                int door2Row = Integer.parseInt(parts2[0]);
+                int door2Col = Integer.parseInt(parts2[1]);
+                availableMoves = testPlayer.getAvailableMoves(6, board, new int[]{door2Row, door2Col, 0});
+                System.out.println("HERE2132EE  ");
+            }
             // make the logic that test if a player is in a room find the coorisponding door and then
             //  run the bfs from the door instead of the player location
+        } else {
+            System.out.println("fffff  ");
+            availableMoves = testPlayer.getAvailableMoves(6, board);
         }
-        availableMoves = testPlayer.getAvailableMoves(6, board);
+        
         addMouseListener(new MouseAdapter() {
         @Override
         public void mousePressed(MouseEvent e) {
@@ -50,7 +74,7 @@ public class ClueBoard extends JPanel {
             for (int[] spot : availableMoves) {
                 if (spot[0] == clickedRow && spot[1] == clickedCol) {
                     testPlayer.move(clickedRow, clickedCol);
-                    availableMoves = testPlayer.getAvailableMoves(6, board); // Roll again
+                    updateAvailableMoves(6); // <-- uses room-door map when inside a room!
                     repaint();
                     break;
                 }
@@ -59,45 +83,39 @@ public class ClueBoard extends JPanel {
         });
     }
     private void initRoomDoorMaps() {
-        // 1. STUDY: rows 0..3, cols 0..6 | 1 Door: "4,6"
+        // 1. STUDY: rows 0..3, cols 0..6 | Door: "4,6"
         mapRectToDoor(primaryRoomDoorMap, 0, 0, 4, 7, "4,6");
 
-        // 2. HALL: rows 0..6, cols 9..14 | Doors: "7,11" (primary), "4,8" (secondary)
-        mapRectToDoor(primaryRoomDoorMap, 0, 9, 7, 6, "7,11");
-        mapRectToDoor(secondaryRoomDoorMap, 0, 9, 7, 6, "4,8");
+        // 2. HALL: rows 0..6, cols 9..14 | Door: "7,12"
+        mapRectToDoor(primaryRoomDoorMap, 0, 9, 7, 6, "7,12");
 
-        // 3. LOUNGE: rows 0..5, cols 17..23 | 1 Door: "6,17"
+        // 3. LOUNGE: rows 0..5, cols 17..23 | Door: "6,17"
         mapRectToDoor(primaryRoomDoorMap, 0, 17, 6, 7, "6,17");
 
-        // 4. LIBRARY: rows 6..10, cols 0..5 + bay (7..9, 6) | Doors: "8,7" (primary), "11,3" (secondary)
+        // 4. LIBRARY: rows 6..10, cols 0..5 + bay (7..9, 6) | Door: "8,7"
         mapRectToDoor(primaryRoomDoorMap, 6, 0, 5, 6, "8,7");
         mapRectToDoor(primaryRoomDoorMap, 7, 6, 3, 1, "8,7");
-        mapRectToDoor(secondaryRoomDoorMap, 6, 0, 5, 6, "11,3");
-        mapRectToDoor(secondaryRoomDoorMap, 7, 6, 3, 1, "11,3");
 
-        // 5. BILLIARD ROOM: rows 12..16, cols 0..5 | Doors: "11,1" (primary), "15,6" (secondary)
-        mapRectToDoor(primaryRoomDoorMap, 12, 0, 5, 6, "11,1");
+        // 5. BILLIARD ROOM: rows 12..16, cols 0..5 | Doors: "11,2" (primary), "15,6" (secondary)
+        mapRectToDoor(primaryRoomDoorMap, 12, 0, 5, 6, "11,2");
         mapRectToDoor(secondaryRoomDoorMap, 12, 0, 5, 6, "15,6");
 
-        // 6. CONSERVATORY: rows 19..23, cols 0..4 + corner (20..23, 5) | 1 Door: "18,4"
-        mapRectToDoor(primaryRoomDoorMap, 19, 0, 5, 5, "18,4");
-        mapRectToDoor(primaryRoomDoorMap, 20, 5, 4, 1, "18,4");
+        // 6. CONSERVATORY: rows 19..23, cols 0..4 + corner (20..23, 5) | Door: "18,5"
+        mapRectToDoor(primaryRoomDoorMap, 19, 0, 5, 5, "18,5");
+        mapRectToDoor(primaryRoomDoorMap, 20, 5, 4, 1, "18,5");
 
-        // 7. BALLROOM: rows 17..22, cols 8..15 + alcove (23..24, 10..13) | Doors: "16,9" (primary), "16,14" (secondary)
-        mapRectToDoor(primaryRoomDoorMap, 17, 8, 6, 8, "16,9");
-        mapRectToDoor(primaryRoomDoorMap, 23, 10, 2, 4, "16,9");
-        mapRectToDoor(secondaryRoomDoorMap, 17, 8, 6, 8, "16,14");
-        mapRectToDoor(secondaryRoomDoorMap, 23, 10, 2, 4, "16,14");
+        // 7. BALLROOM: rows 17..22, cols 8..15 + alcove (23..24, 10..13) | Doors: "16,10" (primary), "16,13" (secondary)
+        mapRectToDoor(primaryRoomDoorMap, 17, 8, 6, 8, "16,10");
+        mapRectToDoor(primaryRoomDoorMap, 23, 10, 2, 4, "16,10");
+        mapRectToDoor(secondaryRoomDoorMap, 17, 8, 6, 8, "16,13");
+        mapRectToDoor(secondaryRoomDoorMap, 23, 10, 2, 4, "16,13");
 
-        // 8. DINING ROOM: rows 9..14, cols 16..23 + notch (15, 19..23) | Doors: "8,17" (primary), "12,15" (secondary)
+        // 8. DINING ROOM: rows 9..14, cols 16..23 + notch (15, 19..23) | Door: "8,17"
         mapRectToDoor(primaryRoomDoorMap, 9, 16, 6, 8, "8,17");
         mapRectToDoor(primaryRoomDoorMap, 15, 19, 1, 5, "8,17");
-        mapRectToDoor(secondaryRoomDoorMap, 9, 16, 6, 8, "12,15");
-        mapRectToDoor(secondaryRoomDoorMap, 15, 19, 1, 5, "12,15");
 
-        // 9. KITCHEN: rows 18..23, cols 18..23 | 1 Door: "17,19"
-        mapRectToDoor(primaryRoomDoorMap, 18, 18, 6, 6, "17,19");
-        
+        // 9. KITCHEN: rows 18..23, cols 18..23 | Door: "17,18"
+        mapRectToDoor(primaryRoomDoorMap, 18, 18, 6, 6, "17,18");
     }
     // Helper that populates every "row,col" key in a room block with its door value
     private void mapRectToDoor(Map<String, String> map, int startRow, int startCol, int numRows, int numCols, String doorCoord) {
@@ -152,16 +170,17 @@ public class ClueBoard extends JPanel {
         fillRect(8, 9, 7, 5, 4);
 
         // Doors
+        // Doors
         int[][] doors = {
-            {4, 6}, //Study
-            {7, 12}, //Hall
-            {6, 17}, //Lounge
-            {8, 7}, //Library
-            {11, 2}, {15, 6}, //Billiard Room
-            {19, 5},// Conservatory
-            {16, 10}, {16, 13}, {18, 7}, {18, 16}, // Ballroom
-            {17, 18}, // Kitchen
-            {8, 17}, {12, 15} // Dining Room
+            {4, 6},                                  // Study
+            {7, 12},                                 // Hall
+            {6, 17},                                 // Lounge
+            {8, 7},                                  // Library
+            {11, 2}, {15, 6},                        // Billiard Room
+            {18, 5},                                 // Conservatory (fixed from {19, 5})
+            {16, 10}, {16, 13}, {18, 7}, {18, 16},   // Ballroom
+            {17, 18},                                // Kitchen
+            {8, 17}                                  // Dining Room
         };
         for (int[] d : doors) {
             board[d[0]][d[1]] = 3;
@@ -181,6 +200,33 @@ public class ClueBoard extends JPanel {
         board[18][18] = 6;
         board[5][17] = 6;
         board[19][4] = 6;
+    }
+
+    private void updateAvailableMoves(int diceRoll) {
+        availableMoves.clear();
+        int r = testPlayer.getRow();
+        int c = testPlayer.getCol();
+
+        // If player is inside a room (1) or on a secret passage (6), start BFS from its door(s)
+        if (board[r][c] == 1 || board[r][c] == 6) {
+            String key = r + "," + c;
+
+            if (primaryRoomDoorMap.containsKey(key)) {
+                String[] p1 = primaryRoomDoorMap.get(key).split(",");
+                int doorRow = Integer.parseInt(p1[0]);
+                int doorCol = Integer.parseInt(p1[1]);
+                availableMoves.addAll(testPlayer.getAvailableMoves(diceRoll, board, new int[]{doorRow, doorCol, 1}));
+            }
+
+            if (secondaryRoomDoorMap.containsKey(key)) {
+                String[] p2 = secondaryRoomDoorMap.get(key).split(",");
+                int door2Row = Integer.parseInt(p2[0]);
+                int door2Col = Integer.parseInt(p2[1]);
+                availableMoves.addAll(testPlayer.getAvailableMoves(diceRoll, board, new int[]{door2Row, door2Col, 1}));
+            }
+        } else {
+            availableMoves = testPlayer.getAvailableMoves(diceRoll, board);
+        }
     }
 
     private void fillRect(int startRow, int startCol, int numRows, int numCols, int val) {

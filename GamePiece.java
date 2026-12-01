@@ -22,6 +22,7 @@ public abstract class GamePiece {
     }
     public int getCol() {
         return col;
+
     }
 
     public void setRow(int row) {
