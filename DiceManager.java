@@ -1,0 +1,32 @@
+import java.util.Random;
+
+public class DiceManager {
+
+    private Random random = new Random();
+
+    private int die1;
+    private int die2;
+    private int total;
+
+    public void rollDice() {
+        this.die1 = random.nextInt(6) + 1;
+        this.die2 = random.nextInt(6) + 1;
+        total = die1 + die2;
+    }
+
+    public int getDie1() {
+        return die1;
+    }
+
+    public int getDie2() {
+        return die2;
+    }
+
+    public int getTotal() {
+        return total;
+    }
+
+    public boolean shouldDrawClueCard() {
+        return die1 == 1 || die2 == 1;
+    }
+}
