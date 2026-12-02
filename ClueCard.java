@@ -2,6 +2,11 @@ abstract class ClueCard {
     private String name;
     private String effectDescription;
     public abstract void performEffect();
+
+    ClueCard(String name, String description) {
+        this.name = name;
+        this.effectDescription = description;
+    }
     
     @Override
     public String toString(){

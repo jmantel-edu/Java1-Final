@@ -1,11 +1,11 @@
 import javax.swing.JOptionPane;
 
-public class PrivateClue extends Card {
+public class PrivateClue extends ClueCard {
 
     private String clue;
 
     public PrivateClue(String name, String effectDescription, String clue) {
-        super(name, description);
+        super(name, effectDescription);
         this.clue = clue;
     }
 

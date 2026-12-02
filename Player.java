@@ -1,28 +1,84 @@
+import java.util.ArrayList;
+
 public class Player {
     private PlayerPiece myPiece;
     private String name;
+    private boolean canPlay = true;
+    public ArrayList<ClueCard> cards = new ArrayList<>();
 
     public Player(PlayerPiece myPiece, String name) {
         this.myPiece = myPiece;
     }
 
     public void getStatus() {
-
+        if (getRow() >= 0 && getRow() <= 3 && getCol() >= 0 && getCol() <= 6) {
+            System.out.println(name + " is in the Study.");
+        } else if (getRow() >= 0 && getRow() <= 6 && getCol() >= 9 && getCol() <= 14) {
+            System.out.println(name + " is in the Hall.");
+        } else if (getRow() >= 0 && getRow() <= 5 && getCol() >= 17 && getCol() <= 23) {
+            System.out.println(name + " is in the Lounge.");
+        } else if (getRow() >= 6 && getRow() <= 10 && getCol() >= 0 && getCol() <= 5) {
+            System.out.println(name + " is in the Library.");
+        } else if (getRow() >= 12 && getRow() <= 16 && getCol() >= 0 && getCol() <= 5) {
+            System.out.println(name + " is in the Billiard Room.");
+        } else if (getRow() >= 19 && getRow() <= 23 && getCol() >= 0 && getCol() <= 4) {
+            System.out.println(name + " is in the Conservatory.");
+        } else if (getRow() >= 17 && getRow() <= 22 && getCol() >= 8 && getCol() <= 15) {
+            System.out.println(name + " is in Ballroom.");
+        } else if (getRow() >= 9 && getRow() <= 14 && getCol() >= 16 && getCol() <= 23) {
+            System.out.println(name + " is in the Dining Room.");
+        } else if (getRow() >= 18 && getRow() <= 23 && getCol() >= 18 && getCol() <= 23) {
+            System.out.println(name + " is in the Kitchen.");
+        } else {
+            System.out.println(name + " is in the corridors.");
+        }
     }
 
     public void implicate() {
-
+        
     }
 
     public void accuse() {
-
+        if (!canPlay) {
+            System.out.println(name + " cannot play!");
+        }
     }
 
     public void printCards() {
-
+        System.out.println(name.toUpperCase() + "'S CARDS:");
+        for (ClueCard c : cards) {
+            System.out.println(c.toString());
+        }
     }
 
-    public Card[] getCards() {
-        return new Card[]{};
+    public ArrayList<ClueCard> getCards() {
+        return cards;
     }
+
+    public ClueCard getCardAt(int index) throws IndexOutOfBoundsException {
+        return cards.get(index);
+    }
+
+    public PlayerPiece getPiece() {
+        return this.myPiece;
+    }
+
+    public int[] getPositionRowCol() {
+        return new int[]{this.myPiece.getRow(), this.myPiece.getCol()};
+    }
+
+    public int getRow() {
+        return this.myPiece.getRow();
+    }
+
+    public int getCol() {
+        return this.myPiece.getRow();
+    }
+
+    public void movePieceTo(int row, int col) {
+        this.myPiece.setRow(row);
+        this.myPiece.setCol(col);
+    }
+
+
 }
