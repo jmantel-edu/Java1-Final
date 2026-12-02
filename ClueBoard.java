@@ -1,10 +1,10 @@
-import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import javax.swing.*;
 
 public class ClueBoard extends JPanel {
 
@@ -60,7 +60,6 @@ public class ClueBoard extends JPanel {
             // make the logic that test if a player is in a room find the coorisponding door and then
             //  run the bfs from the door instead of the player location
         } else {
-            System.out.println("fffff  ");
             availableMoves = testPlayer.getAvailableMoves(6, board);
         }
         
@@ -101,7 +100,7 @@ public class ClueBoard extends JPanel {
         mapRectToDoor(secondaryRoomDoorMap, 12, 0, 5, 6, "15,6");
 
         // 6. CONSERVATORY: rows 19..23, cols 0..4 + corner (20..23, 5) | Door: "18,5"
-        mapRectToDoor(primaryRoomDoorMap, 19, 0, 5, 5, "18,5");
+        mapRectToDoor(primaryRoomDoorMap, 19, 5, 5, 5, "18,5");
         mapRectToDoor(primaryRoomDoorMap, 20, 5, 4, 1, "18,5");
 
         // 7. BALLROOM: rows 17..22, cols 8..15 + alcove (23..24, 10..13) | Doors: "16,10" (primary), "16,13" (secondary)
@@ -137,7 +136,7 @@ public class ClueBoard extends JPanel {
         // Outer burnt-orange border spaces
         fillRect(0, 0, 1, 9, 2);
         fillRect(0, 15, 1, 1, 2);
-        fillRect(0, 17, 1, 7, 2);
+        fillRect(18, 0, 1, 1, 2); //kkk
         fillRect(4, 0, 1, 1, 2);
         fillRect(6, 0, 1, 1, 2);
         fillRect(11, 0, 2, 1, 2);
@@ -158,7 +157,7 @@ public class ClueBoard extends JPanel {
         fillRect(6, 0, 5, 6, 1);     // Library
         fillRect(7, 6, 3, 1, 1);     // Library bay
         fillRect(12, 0, 5, 6, 1);    // Billiard Room
-        fillRect(19, 0, 5, 5, 1);    // Conservatory
+        fillRect(19, 0, 5, 6, 1);    // Conservatory
         fillRect(20, 5, 4, 1, 1);    // Conservatory corner
         fillRect(17, 8, 6, 8, 1);    // Ballroom
         fillRect(23, 10, 2, 4, 1);   // Ballroom alcove
@@ -169,7 +168,7 @@ public class ClueBoard extends JPanel {
         // Center "Clue" box
         fillRect(8, 9, 7, 5, 4);
 
-        // Doors
+
         // Doors
         int[][] doors = {
             {4, 6},                                  // Study
@@ -180,7 +179,7 @@ public class ClueBoard extends JPanel {
             {18, 5},                                 // Conservatory (fixed from {19, 5})
             {16, 10}, {16, 13}, {18, 7}, {18, 16},   // Ballroom
             {17, 18},                                // Kitchen
-            {8, 17}                                  // Dining Room
+            {8, 17}, {12, 15}                        // Dining Room
         };
         for (int[] d : doors) {
             board[d[0]][d[1]] = 3;
@@ -188,7 +187,7 @@ public class ClueBoard extends JPanel {
 
         // Start squares
         int[][] starts = {
-            {0, 16}, {7, 23}, {24, 14}, {24, 9}, {18, 0}, {5, 0}
+            {0, 16}, {7, 23}, {24, 14}, {24, 9}, {17, 0}, {5, 0}
            //red    //yellow  //white  //green   //blue   //purple
         };
         for (int[] s : starts) {
@@ -337,7 +336,7 @@ public class ClueBoard extends JPanel {
         g2.drawString("START", 23 * TILE_SIZE + 2, 7 * TILE_SIZE + 16);
         g2.drawString("START", 14 * TILE_SIZE + 2, 24 * TILE_SIZE + 16);
         g2.drawString("START", 9 * TILE_SIZE + 2, 24 * TILE_SIZE + 16);
-        g2.drawString("START", 2, 18 * TILE_SIZE + 16);
+        g2.drawString("START", 2, 17 * TILE_SIZE + 16);
         g2.drawString("START", 2, 5 * TILE_SIZE + 16);
         // Highlight available BFS spaces in translucent blue
         g2.setColor(new Color(0, 180, 255, 110));
