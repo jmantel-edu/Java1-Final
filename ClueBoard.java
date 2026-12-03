@@ -195,10 +195,11 @@ public class ClueBoard extends JPanel {
         }
 
         // Secret passages
-        board[3][6] = 6;
-        board[18][18] = 6;
-        board[5][17] = 6;
-        board[19][4] = 6;
+           //[y][x]
+        board[0][0] = 6;    // Study Secret Passage
+        board[23][0] = 6;   // Conservatory Secret Passage
+        board[0][23] = 6;   // Lounge Secret Passage
+        board[23][23] = 6;  // Kitchen Secret Passage
     }
 
     private void updateAvailableMoves(int diceRoll) {

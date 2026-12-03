@@ -1,5 +1,3 @@
-import java.awt.Color;
-
 public class PremadePlayers {
     //TODO: Properly implement the correct starting spaces for each player
     public static final Player MISS_SCARLETT = new Player(new PlayerPiece("Miss Scarlett", 0, 16, "#FF0B28"), "Miss Scarlett");

@@ -4,6 +4,7 @@ public class Player {
     private PlayerPiece myPiece;
     private String name;
     private boolean canPlay = true;
+    private boolean isTurn = false;
     public ArrayList<ClueCard> cards = new ArrayList<>();
 
     public Player(PlayerPiece myPiece, String name) {
@@ -39,9 +40,7 @@ public class Player {
     }
 
     public void accuse() {
-        if (!canPlay) {
-            System.out.println(name + " cannot play!");
-        }
+
     }
 
     public void printCards() {
@@ -80,5 +79,19 @@ public class Player {
         this.myPiece.setCol(col);
     }
 
+    public void takeTurn() {
+        if (!canPlay) {
+            System.out.println(name + " cannot play!");
+        }
 
+        
+    }
+
+    public boolean isTurn() {
+        return isTurn;
+    }
+
+    public void setTurn(boolean status) {
+        isTurn = status;
+    }
 }
