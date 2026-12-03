@@ -18,13 +18,13 @@ public class PlayerPiece extends GamePiece {
         this.row = newRow;
         this.col = newCol;
     }
-    // 1. Overloaded method when starting from a room's exit door:
-    // Pass start1 = new int[]{doorRow, doorCol, 1} (the DOOR tile, with 1 step already used)
+
+    // 1. Overloaded method when starting from a room's exit door: {doorRow, doorCol, 1}
     public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board, int[] start1) {
         this.path.clear();
         this.visited.clear();
 
-        // Also mark the player's current room tile as visited so BFS doesn't step back into the room they just left!
+        // Mark the player's current room tile as visited so BFS doesn't step back into the room they just left
         this.visited.add(new int[]{this.row, this.col, 0});
 
         this.visited.add(start1);
@@ -71,19 +71,16 @@ public class PlayerPiece extends GamePiece {
 
         return maxMoves;
     }
+
+    // 2. Standard BFS when starting in a hallway or on a START tile
     public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board) {
-        DiceManager Dice = new DiceManager();
         this.path.clear();
         this.visited.clear();
-        
+
         this.start = new int[]{this.row, this.col, 0}; // {row, col, steps}
         this.visited.add(this.start);
         this.path.add(0, this.start);
-        diceRoll = Dice.rollDice();
-        
-        System.out.println("Dice 1: " + Dice.getDie1());
-        System.out.println("Dice 2: " + Dice.getDie2());
-        System.out.println("Total Movement: " + Dice.getTotal() + "\n");
+
         while (this.path.size() > 0) {
             int[] curr = this.path.get(this.path.size() - 1);
             int r = curr[0];
@@ -114,15 +111,13 @@ public class PlayerPiece extends GamePiece {
 
             this.path.remove(this.path.size() - 1);
         }
-        this.visited.remove(this.visited.size() - 1);
-        
-        
+
         ArrayList<int[]> maxMoves = new ArrayList<int[]>();
         for (int[] pos : this.visited) {
             int steps = pos[2];
             int tileType = board[pos[0]][pos[1]];
 
-            if (steps == diceRoll || (steps > 0 && tileType == 1)) {
+            if (steps > 0 && (steps == diceRoll || tileType == 1 || tileType == 6)) {
                 maxMoves.add(pos);
             }
         }
@@ -170,7 +165,6 @@ public class PlayerPiece extends GamePiece {
     @Override
     public void draw(Graphics2D g2, int tileSize) {
         Color color_in = Color.decode(this.color);
-        // Smooth out curves and diagonal lines
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
         int x = col * tileSize;
@@ -180,16 +174,16 @@ public class PlayerPiece extends GamePiece {
         g2.setColor(new Color(0, 0, 0, 75));
         g2.fillOval(x + 5, y + tileSize - 7, tileSize - 10, 5);
 
-        // 2. Pawn tapered body (trapezoid/triangle shape)
+        // 2. Pawn tapered body
         int[] bodyX = {
-            x + tileSize / 2,       // Top center (under head)
-            x + tileSize - 5,       // Bottom right
-            x + 5                   // Bottom left
+            x + tileSize / 2,
+            x + tileSize - 5,
+            x + 5
         };
         int[] bodyY = {
-            y + 8,                  // Top center
-            y + tileSize - 4,       // Bottom right
-            y + tileSize - 4        // Bottom left
+            y + 8,
+            y + tileSize - 4,
+            y + tileSize - 4
         };
 
         g2.setColor(color_in);
@@ -212,7 +206,6 @@ public class PlayerPiece extends GamePiece {
         g2.setColor(new Color(255, 255, 255, 160));
         g2.fillOval(headX + 3, headY + 2, 3, 3);
 
-        // Reset stroke so it doesn't affect other board drawings
         g2.setStroke(new BasicStroke(1f));
     }
 

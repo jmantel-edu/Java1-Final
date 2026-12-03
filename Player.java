@@ -9,6 +9,7 @@ public class Player {
 
     public Player(PlayerPiece myPiece, String name) {
         this.myPiece = myPiece;
+        this.name = name;
     }
 
     public void getStatus() {
@@ -22,7 +23,7 @@ public class Player {
             System.out.println(name + " is in the Library.");
         } else if (getRow() >= 12 && getRow() <= 16 && getCol() >= 0 && getCol() <= 5) {
             System.out.println(name + " is in the Billiard Room.");
-        } else if (getRow() >= 19 && getRow() <= 23 && getCol() >= 0 && getCol() <= 4) {
+        } else if (getRow() >= 19 && getRow() <= 23 && getCol() >= 0 && getCol() <= 5) {
             System.out.println(name + " is in the Conservatory.");
         } else if (getRow() >= 17 && getRow() <= 22 && getCol() >= 8 && getCol() <= 15) {
             System.out.println(name + " is in Ballroom.");
@@ -50,6 +51,10 @@ public class Player {
         }
     }
 
+    public String getName() {
+        return name;
+    }
+
     public ArrayList<ClueCard> getCards() {
         return cards;
     }
@@ -71,20 +76,17 @@ public class Player {
     }
 
     public int getCol() {
-        return this.myPiece.getRow();
+        return this.myPiece.getCol();
     }
 
     public void movePieceTo(int row, int col) {
-        this.myPiece.setRow(row);
-        this.myPiece.setCol(col);
+        this.myPiece.move(row, col);
     }
 
     public void takeTurn() {
         if (!canPlay) {
             System.out.println(name + " cannot play!");
         }
-
-        
     }
 
     public boolean isTurn() {
