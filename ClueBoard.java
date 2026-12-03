@@ -34,12 +34,7 @@ public class ClueBoard extends JPanel {
 
         createBoard();
         initRoomDoorMaps();
-        testPlayer =  new PlayerPiece("Professor Plum",5, 0, "#AE00C5");
-        PlayerPiece COLONEL_MUSTARD = new PlayerPiece("Colonel Mustard", 7, 23, "#EDFA00");
-        PlayerPiece MRS_WHITE = new PlayerPiece("Mrs. White", 24, 14, "#FFFFFF");
-        PlayerPiece REVEREND_GREEN = new PlayerPiece("Reverend Green", 24, 9, "#00AE0A");
-        PlayerPiece MRS_PEACOCK = new PlayerPiece("Mrs. Peacock", 17, 0, "#1C18FF");
-        PlayerPiece PROFESSOR_PLUM = new PlayerPiece("Professor Plum", 5,0, "#AE00C5");
+        testPlayer = new PlayerPiece("Miss Scarlett", 0, 16, "#DC1E1E");
         updateAvailableMoves(6);
         
         if (board[testPlayer.getRow()][testPlayer.getCol()] == 1) {
