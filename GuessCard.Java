@@ -1,7 +1,7 @@
-import javax.swing.swing.JOptionPane;
+import javax.swing.JOptionPane;
 
 public class GuessCard extends Card {
-    public class GuessCard(String name, String description) {
+    public GuessCard(String name, String description) {
         super(name, description);
     }
 
