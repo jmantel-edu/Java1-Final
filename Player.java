@@ -91,6 +91,7 @@ public class Player {
             return;
         }
 
+        System.out.println("It's " + name + "'s turn.");
         
     }
 
