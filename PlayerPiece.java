@@ -78,12 +78,17 @@ public class PlayerPiece extends GamePiece {
 
     // 2. Standard BFS when starting in a hallway or on a START tile
     public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board) {
+        DiceManager Dice = new DiceManager();
         this.path.clear();
         this.visited.clear();
 
         this.start = new int[]{this.row, this.col, 0}; // {row, col, steps}
         this.visited.add(this.start);
         this.path.add(0, this.start);
+        diceRoll = Dice.rollDice();
+        System.out.println("Dice 1: " + Dice.getDie1());
+        System.out.println("Dice 2: " + Dice.getDie2());
+        System.out.println("Total Movement: " + Dice.getTotal() + "\n");
 
         while (this.path.size() > 0) {
             int[] curr = this.path.get(this.path.size() - 1);
@@ -106,7 +111,6 @@ public class PlayerPiece extends GamePiece {
                     this.path.add(0, new int[]{r, c - 1, steps + 1});
                     this.visited.add(0, new int[]{r, c - 1, steps + 1});
                 }
-
                 if (canMove(r, c, r, c + 1, board) && !this.checkVisited(r, c + 1)) {
                     this.path.add(0, new int[]{r, c + 1, steps + 1});
                     this.visited.add(0, new int[]{r, c + 1, steps + 1});
