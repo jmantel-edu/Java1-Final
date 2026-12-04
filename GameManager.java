@@ -27,9 +27,9 @@ public class GameManager {
     public static final String[] WEAPONS = new String[]{"Candlestick", "Knife", "Lead Pipe", "Revolver", "Rope", "Wrench"};
     public static final String[] ROOMS = new String[]{"Hall", "Study", "Lounge", "Library", "Billiard Room", "Conservatory", "Ballroom", "Dining Room", "Kitchen"};
     
-    public static String suspect;
-    public static String weapon;
-    public static String room;
+    public static String suspect = SUSPECTS[r.nextInt(SUSPECTS.length)];
+    public static String weapon = WEAPONS[r.nextInt(WEAPONS.length)];
+    public static String room = ROOMS[r.nextInt(ROOMS.length)];
 
     public static String command = "";
     public static void takeCommand() {
@@ -51,8 +51,16 @@ public class GameManager {
                            "2. Start a game with 2~5 players\r\n" +
                            "3. Exit");
 
-        takeCommand();
+        while (!command.equals("1") || !command.equals("2") || !command.equals("3")) {
+            takeCommand();
+        }
+
+        if (command.equals("1")) {
+            
+        }
     }
+
+    public static int turnCounter = 0;
 
     public static void gameLoop() {
 

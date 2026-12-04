@@ -101,5 +101,6 @@ public class Player {
 
     public void setTurn(boolean status) {
         isTurn = status;
+        myPiece.giveTurn(status);
     }
 }

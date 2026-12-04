@@ -7,6 +7,7 @@ public class PlayerPiece extends GamePiece {
     ArrayList<int[]> visited = new ArrayList<int[]>();
     int[] start = new int[2];
     int[] end = new int[2];
+    private boolean isTurn = false;
 
     public PlayerPiece(String name, int row, int col, String color) {
         super(name, row, col);
@@ -21,6 +22,9 @@ public class PlayerPiece extends GamePiece {
 
     // 1. Overloaded method when starting from a room's exit door: {doorRow, doorCol, 1}
     public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board, int[] start1) {
+        if (!isTurn) {
+            return new ArrayList<int[]>(); // Returns an empty list if it's not my turn
+        }
         this.path.clear();
         this.visited.clear();
 
@@ -215,5 +219,13 @@ public class PlayerPiece extends GamePiece {
 
     public void setColor(String color) {
         this.color = color;
+    }
+
+    public boolean isTurn() {
+        return isTurn;
+    }
+
+    public void giveTurn(Boolean s) {
+        isTurn = s;
     }
 }

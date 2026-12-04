@@ -36,7 +36,7 @@ public class ClueBoard extends JPanel {
         createBoard();
         initRoomDoorMaps();
 
-        testPlayer = new PlayerPiece("Miss Scarlett", 0, 16, "#DC1E1E");
+        // testPlayer = new PlayerPiece("Miss Scarlett", 0, 16, "#DC1E1E");
         updateAvailableMoves(6);
 
         addMouseListener(new MouseAdapter() {
