@@ -103,4 +103,8 @@ public class Player {
         isTurn = status;
         myPiece.giveTurn(status);
     }
+
+    public boolean equals(Player p) {
+        return p.getName() == name;
+    }
 }

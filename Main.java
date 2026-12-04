@@ -32,14 +32,7 @@ public class Main {
         GameManager.greetingAndSetupPlayers();
         JFrame frame = new JFrame("Clue Board Game");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        ArrayList<Player> players = new ArrayList<>(Arrays.asList(
-            PremadePlayers.MISS_SCARLETT,
-            PremadePlayers.COLONEL_MUSTARD,
-            PremadePlayers.MRS_WHITE,
-            PremadePlayers.REVEREND_GREEN,
-            PremadePlayers.MRS_PEACOCK,
-            PremadePlayers.PROFESSOR_PLUM
-        ));
+        ArrayList<Player> players = new ArrayList<>(Arrays.asList(GameManager.players));
 
     // 2. WeaponPiece ArrayList (placed in 6 distinct rooms, avoiding doors and room labels)
         ArrayList<WeaponPiece> weapons = new ArrayList<>(Arrays.asList(
