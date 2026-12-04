@@ -286,14 +286,20 @@ public class ClueBoard extends JPanel {
                 boolean isRoom = (board[r][c] == 1 || board[r][c] == 6);
 
                 if (isRoom) {
-                    if (r == 0 || (board[r - 1][c] != 1 && board[r - 1][c] != 6))
-                        g2.drawLine(x, y, x + TILE_SIZE, y);
-                    if (r == ROWS - 1 || (board[r + 1][c] != 1 && board[r + 1][c] != 6))
-                        g2.drawLine(x, y + TILE_SIZE, x + TILE_SIZE, y + TILE_SIZE);
-                    if (c == 0 || (board[r][c - 1] != 1 && board[r][c - 1] != 6))
-                        g2.drawLine(x, y, x, y + TILE_SIZE);
-                    if (c == COLS - 1 || (board[r][c + 1] != 1 && board[r][c + 1] != 6))
-                        g2.drawLine(x + TILE_SIZE, y, x + TILE_SIZE, y + TILE_SIZE);
+                    // Top Outline
+                    if (r == 0 || (board[r - 1][c] != 1 && board[r - 1][c] != 6 && board[r - 1][c] != 3)) // If the tile is in the first row or the tile above it is not a room or secret passage
+                        g2.drawLine(x, y, x + TILE_SIZE, y); // Draw the top border of the room tile
+                    // Bottom Outline
+                    boolean isLibraryBottom = (r == 10 && c >= 0 && c <= 5) || (r == 9 && c == 6); // Had AI help 
+
+                    if (isLibraryBottom || r == ROWS - 1 || (board[r + 1][c] != 1 && board[r + 1][c] != 6 && board[r + 1][c] != 3)) // If the tile is in the last row or the tile below it is not a room or secret passage
+                        g2.drawLine(x, y + TILE_SIZE, x + TILE_SIZE, y + TILE_SIZE); // Draw the bottom border of the room tile
+                    // Left Outline
+                    if (c == 0 || (board[r][c - 1] != 1 && board[r][c - 1] != 6 && board[r][c - 1] != 3)) // If the tile is in the first column or the tile to its left is not a room or secret passage
+                        g2.drawLine(x, y, x, y + TILE_SIZE); // Draw the left border of the room tile
+                    // Right Outline
+                    if (c == COLS - 1 || (board[r][c + 1] != 1 && board[r][c + 1] != 6 && board[r][c + 1] != 3)) // If the tile is in the last column or the tile to its right is not a room or secret passage
+                        g2.drawLine(x + TILE_SIZE, y, x + TILE_SIZE, y + TILE_SIZE); // Draw the right border of the room tile
                 }
             }
         }

@@ -10,6 +10,8 @@ public class Player {
     public Player(PlayerPiece myPiece, String name) {
         this.myPiece = myPiece;
         this.name = name;
+        this.canPlay = true;
+        this.isTurn = false;
     }
 
     public void getStatus() {
@@ -26,7 +28,7 @@ public class Player {
         } else if (getRow() >= 19 && getRow() <= 23 && getCol() >= 0 && getCol() <= 5) {
             System.out.println(name + " is in the Conservatory.");
         } else if (getRow() >= 17 && getRow() <= 22 && getCol() >= 8 && getCol() <= 15) {
-            System.out.println(name + " is in Ballroom.");
+            System.out.println(name + " is in the Ballroom.");
         } else if (getRow() >= 9 && getRow() <= 14 && getCol() >= 16 && getCol() <= 23) {
             System.out.println(name + " is in the Dining Room.");
         } else if (getRow() >= 18 && getRow() <= 23 && getCol() >= 18 && getCol() <= 23) {
@@ -86,7 +88,11 @@ public class Player {
     public void takeTurn() {
         if (!canPlay) {
             System.out.println(name + " cannot play!");
+            return;
         }
+
+        System.out.println("It's " + name + "'s turn.");
+        
     }
 
     public boolean isTurn() {
