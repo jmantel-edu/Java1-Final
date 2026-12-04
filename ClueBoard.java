@@ -11,23 +11,24 @@ public class ClueBoard extends JPanel {
     private final int TILE_SIZE = 28;
     private final int ROWS = 25;
     private final int COLS = 24;
-    private PlayerPiece testPlayer;
+
+    private ArrayList<Player> players;
+    private ArrayList<WeaponPiece> weapons;
+    private Player activePlayer;
+    private volatile boolean waitingForMove = false;
+
     private ArrayList<int[]> availableMoves = new ArrayList<>();
     private Map<String, String> primaryRoomDoorMap = new HashMap<>();
     private Map<String, String> secondaryRoomDoorMap = new HashMap<>();
     private Map<String, String> secretPassageMap = new HashMap<>();
 
-    // 0 = Hallway
-    // 1 = Room
-    // 2 = Outer Border / Wall
-    // 3 = Door
-    // 4 = Center "Clue" Box
-    // 5 = Start Square
-    // 6 = Secret Passage
-
+    // 0 = Hallway, 1 = Room, 2 = Wall, 3 = Door, 4 = Center "Clue" Box, 5 = Start, 6 = Secret Passage
     private int[][] board = new int[ROWS][COLS];
 
-    public ClueBoard() {
+    public ClueBoard(ArrayList<Player> players, ArrayList<WeaponPiece> weapons) {
+        this.players = players;
+        this.weapons = weapons;
+
         setPreferredSize(new Dimension(
             COLS * TILE_SIZE,
             ROWS * TILE_SIZE
@@ -36,20 +37,21 @@ public class ClueBoard extends JPanel {
         createBoard();
         initRoomDoorMaps();
 
-        testPlayer = new PlayerPiece("Miss Scarlett", 0, 16, "#DC1E1E");
-        updateAvailableMoves(6);
-
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
+                if (!waitingForMove || activePlayer == null) {
+                    return;
+                }
+
                 int clickedCol = e.getX() / TILE_SIZE;
                 int clickedRow = e.getY() / TILE_SIZE;
 
-                // Only move if the clicked square is in availableMoves
                 for (int[] spot : availableMoves) {
                     if (spot[0] == clickedRow && spot[1] == clickedCol) {
-                        testPlayer.move(clickedRow, clickedCol);
-                        updateAvailableMoves(6); // Recalculate moves (handles doors & secret passages)
+                        activePlayer.movePieceTo(clickedRow, clickedCol);
+                        availableMoves.clear();
+                        waitingForMove = false;
                         repaint();
                         break;
                     }
@@ -58,55 +60,89 @@ public class ClueBoard extends JPanel {
         });
     }
 
+    // Called from Main.java when a player rolls the dice
+    public void startPlayerMove(Player player, int diceRoll) {
+        this.activePlayer = player;
+        updateAvailableMoves(player, diceRoll);
+        this.waitingForMove = !availableMoves.isEmpty();
+        repaint();
+    }
+
+    public boolean isWaitingForMove() {
+        return waitingForMove;
+    }
+
+    public boolean isPlayerInRoom(Player player) {
+        int tile = board[player.getRow()][player.getCol()];
+        return tile == 1 || tile == 6;
+    }
+
+    private void updateAvailableMoves(Player player, int diceRoll) {
+        availableMoves.clear();
+        PlayerPiece piece = player.getPiece();
+        int r = piece.getRow();
+        int c = piece.getCol();
+
+        if (board[r][c] == 1 || board[r][c] == 6) {
+            String key = r + "," + c;
+
+            // 1. Normal door exits
+            if (primaryRoomDoorMap.containsKey(key)) {
+                String[] p1 = primaryRoomDoorMap.get(key).split(",");
+                availableMoves.addAll(piece.getAvailableMoves(diceRoll, board,
+                    new int[]{Integer.parseInt(p1[0]), Integer.parseInt(p1[1]), 1}));
+            }
+            if (secondaryRoomDoorMap.containsKey(key)) {
+                String[] p2 = secondaryRoomDoorMap.get(key).split(",");
+                availableMoves.addAll(piece.getAvailableMoves(diceRoll, board,
+                    new int[]{Integer.parseInt(p2[0]), Integer.parseInt(p2[1]), 1}));
+            }
+
+            // 2. Secret passage jump
+            if (secretPassageMap.containsKey(key)) {
+                String[] dest = secretPassageMap.get(key).split(",");
+                int destRow = Integer.parseInt(dest[0]);
+                int destCol = Integer.parseInt(dest[1]);
+                availableMoves.add(new int[]{destRow, destCol, 0});
+            }
+        } else {
+            availableMoves = piece.getAvailableMoves(diceRoll, board);
+        }
+    }
+
     private void initRoomDoorMaps() {
-        // 1. STUDY: rows 0..3, cols 0..6 | Door: "4,6"
+        // 1. STUDY
         mapRectToDoor(primaryRoomDoorMap, 0, 0, 4, 7, "4,6");
-
-        // 2. HALL: rows 0..6, cols 9..14 | Door: "7,12"
+        // 2. HALL
         mapRectToDoor(primaryRoomDoorMap, 0, 9, 7, 6, "7,12");
-
-        // 3. LOUNGE: rows 0..5, cols 17..23 | Door: "6,17"
+        // 3. LOUNGE
         mapRectToDoor(primaryRoomDoorMap, 0, 17, 6, 7, "6,17");
-
-        // 4. LIBRARY: rows 6..10, cols 0..5 + bay (7..9, 6) | Door: "8,7"
+        // 4. LIBRARY
         mapRectToDoor(primaryRoomDoorMap, 6, 0, 5, 6, "8,7");
         mapRectToDoor(primaryRoomDoorMap, 7, 6, 3, 1, "8,7");
-
-        // 5. BILLIARD ROOM: rows 12..16, cols 0..5 | Doors: "11,2" (primary), "15,6" (secondary)
+        // 5. BILLIARD ROOM
         mapRectToDoor(primaryRoomDoorMap, 12, 0, 5, 6, "11,2");
         mapRectToDoor(secondaryRoomDoorMap, 12, 0, 5, 6, "15,6");
-
-        // 6. CONSERVATORY: rows 19..23, cols 0..5 | Door: "18,5"
+        // 6. CONSERVATORY
         mapRectToDoor(primaryRoomDoorMap, 19, 0, 5, 6, "18,5");
-
-        // 7. BALLROOM: rows 17..22, cols 8..15 + alcove (23..24, 10..13) | Doors: "16,10" (primary), "16,13" (secondary)
+        // 7. BALLROOM
         mapRectToDoor(primaryRoomDoorMap, 17, 8, 6, 8, "16,10");
         mapRectToDoor(primaryRoomDoorMap, 23, 10, 2, 4, "16,10");
         mapRectToDoor(secondaryRoomDoorMap, 17, 8, 6, 8, "16,13");
         mapRectToDoor(secondaryRoomDoorMap, 23, 10, 2, 4, "16,13");
-
-        // 8. DINING ROOM: rows 9..14, cols 16..23 + notch (15, 19..23) | Door: "8,17"
+        // 8. DINING ROOM
         mapRectToDoor(primaryRoomDoorMap, 9, 16, 6, 8, "8,17");
         mapRectToDoor(primaryRoomDoorMap, 15, 19, 1, 5, "8,17");
-
-        // 9. KITCHEN: rows 18..23, cols 18..23 | Door: "17,18"
+        // 9. KITCHEN
         mapRectToDoor(primaryRoomDoorMap, 18, 18, 6, 6, "17,18");
 
-        // --- SECRET PASSAGES (matching the 4 green corner tiles) ---
-        // Study (rows 0..3, cols 0..6) -> Kitchen green corner "23,23"
-        mapRectToDoor(secretPassageMap, 0, 0, 4, 7, "23,23");
-
-        // Kitchen (rows 18..23, cols 18..23) -> Study green corner "0,0"
-        mapRectToDoor(secretPassageMap, 18, 18, 6, 6, "0,0");
-
-        // Lounge (rows 0..5, cols 17..23) -> Conservatory green corner "23,0"
-        mapRectToDoor(secretPassageMap, 0, 17, 6, 7, "23,0");
-
-        // Conservatory (rows 19..23, cols 0..5) -> Lounge green corner "0,23"
-        mapRectToDoor(secretPassageMap, 19, 0, 5, 6, "0,23");
+        // Secret Passages
+        mapRectToDoor(secretPassageMap, 0, 0, 4, 7, "23,23");    // Study -> Kitchen
+        mapRectToDoor(secretPassageMap, 18, 18, 6, 6, "0,0");     // Kitchen -> Study
+        mapRectToDoor(secretPassageMap, 0, 17, 6, 7, "23,0");     // Lounge -> Conservatory
+        mapRectToDoor(secretPassageMap, 19, 0, 5, 6, "0,23");     // Conservatory -> Lounge
     }
 
-    // Helper that populates every "row,col" key in a room block with its door/passage value
     private void mapRectToDoor(Map<String, String> map, int startRow, int startCol, int numRows, int numCols, String doorCoord) {
         for (int r = startRow; r < startRow + numRows; r++) {
             for (int c = startCol; c < startCol + numCols; c++) {
@@ -116,7 +152,6 @@ public class ClueBoard extends JPanel {
     }
 
     private void createBoard() {
-        // Start with hallways
         for (int r = 0; r < ROWS; r++) {
             for (int c = 0; c < COLS; c++) {
                 board[r][c] = 0;
@@ -140,7 +175,7 @@ public class ClueBoard extends JPanel {
         fillRect(16, 23, 2, 1, 2);
         fillRect(23, 23, 1, 1, 2);
 
-        // Create nine classic rooms
+        // Nine classic rooms
         fillRect(0, 0, 4, 7, 1);     // Study
         fillRect(0, 9, 7, 6, 1);     // Hall
         fillRect(0, 17, 6, 7, 1);    // Lounge
@@ -160,15 +195,10 @@ public class ClueBoard extends JPanel {
 
         // Doors
         int[][] doors = {
-            {4, 6},                                  // Study
-            {7, 12},                                 // Hall
-            {6, 17},                                 // Lounge
-            {8, 7},                                  // Library
-            {11, 2}, {15, 6},                        // Billiard Room
-            {18, 5},                                 // Conservatory
-            {16, 10}, {16, 13}, {18, 7}, {18, 16},   // Ballroom
-            {17, 18},                                // Kitchen
-            {8, 17}, {12, 15}                        // Dining Room
+            {4, 6}, {7, 12}, {6, 17}, {8, 7},
+            {11, 2}, {15, 6}, {18, 5},
+            {16, 10}, {16, 13}, {18, 7}, {18, 16},
+            {17, 18}, {8, 17}, {12, 15}
         };
         for (int[] d : doors) {
             board[d[0]][d[1]] = 3;
@@ -177,50 +207,16 @@ public class ClueBoard extends JPanel {
         // Start squares
         int[][] starts = {
             {0, 16}, {7, 23}, {24, 14}, {24, 9}, {17, 0}, {5, 0}
-           //red    //yellow  //white  //green   //blue   //purple
         };
         for (int[] s : starts) {
             board[s[0]][s[1]] = 5;
         }
 
-        // Secret passages [row][col]
-        board[0][0] = 6;    // Study Secret Passage
-        board[23][0] = 6;   // Conservatory Secret Passage
-        board[0][23] = 6;   // Lounge Secret Passage
-        board[23][23] = 6;  // Kitchen Secret Passage
-    }
-
-    private void updateAvailableMoves(int diceRoll) {
-        availableMoves.clear();
-        int r = testPlayer.getRow();
-        int c = testPlayer.getCol();
-
-        // If player is inside a room (1) or on a secret passage (6), start BFS from its door(s)
-        if (board[r][c] == 1 || board[r][c] == 6) {
-            String key = r + "," + c;
-
-            // 1. Normal door exits
-            if (primaryRoomDoorMap.containsKey(key)) {
-                String[] p1 = primaryRoomDoorMap.get(key).split(",");
-                availableMoves.addAll(testPlayer.getAvailableMoves(diceRoll, board,
-                    new int[]{Integer.parseInt(p1[0]), Integer.parseInt(p1[1]), 1}));
-            }
-            if (secondaryRoomDoorMap.containsKey(key)) {
-                String[] p2 = secondaryRoomDoorMap.get(key).split(",");
-                availableMoves.addAll(testPlayer.getAvailableMoves(diceRoll, board,
-                    new int[]{Integer.parseInt(p2[0]), Integer.parseInt(p2[1]), 1}));
-            }
-
-            // 2. Secret passage jump (adds the opposite corner's green passage tile)
-            if (secretPassageMap.containsKey(key)) {
-                String[] dest = secretPassageMap.get(key).split(",");
-                int destRow = Integer.parseInt(dest[0]);
-                int destCol = Integer.parseInt(dest[1]);
-                availableMoves.add(new int[]{destRow, destCol, 0});
-            }
-        } else {
-            availableMoves = testPlayer.getAvailableMoves(diceRoll, board);
-        }
+        // Secret passages
+        board[0][0] = 6;
+        board[23][0] = 6;
+        board[0][23] = 6;
+        board[23][23] = 6;
     }
 
     private void fillRect(int startRow, int startCol, int numRows, int numCols, int val) {
@@ -262,7 +258,6 @@ public class ClueBoard extends JPanel {
 
                 g2.fillRect(x, y, TILE_SIZE, TILE_SIZE);
 
-                // Grid lines only on walkable hallway/door/start tiles
                 if (tile == 0 || tile == 3 || tile == 5) {
                     g2.setColor(new Color(180, 150, 30));
                     g2.drawRect(x, y, TILE_SIZE, TILE_SIZE);
@@ -276,7 +271,7 @@ public class ClueBoard extends JPanel {
             }
         }
 
-        // Thick black outlines around rooms
+        // Room borders
         g2.setStroke(new BasicStroke(3f));
         g2.setColor(Color.BLACK);
         for (int r = 0; r < ROWS; r++) {
@@ -286,20 +281,14 @@ public class ClueBoard extends JPanel {
                 boolean isRoom = (board[r][c] == 1 || board[r][c] == 6);
 
                 if (isRoom) {
-                    // Top Outline
-                    if (r == 0 || (board[r - 1][c] != 1 && board[r - 1][c] != 6 && board[r - 1][c] != 3)) // If the tile is in the first row or the tile above it is not a room or secret passage
-                        g2.drawLine(x, y, x + TILE_SIZE, y); // Draw the top border of the room tile
-                    // Bottom Outline
-                    boolean isLibraryBottom = (r == 10 && c >= 0 && c <= 5) || (r == 9 && c == 6); // Had AI help 
-
-                    if (isLibraryBottom || r == ROWS - 1 || (board[r + 1][c] != 1 && board[r + 1][c] != 6 && board[r + 1][c] != 3)) // If the tile is in the last row or the tile below it is not a room or secret passage
-                        g2.drawLine(x, y + TILE_SIZE, x + TILE_SIZE, y + TILE_SIZE); // Draw the bottom border of the room tile
-                    // Left Outline
-                    if (c == 0 || (board[r][c - 1] != 1 && board[r][c - 1] != 6 && board[r][c - 1] != 3)) // If the tile is in the first column or the tile to its left is not a room or secret passage
-                        g2.drawLine(x, y, x, y + TILE_SIZE); // Draw the left border of the room tile
-                    // Right Outline
-                    if (c == COLS - 1 || (board[r][c + 1] != 1 && board[r][c + 1] != 6 && board[r][c + 1] != 3)) // If the tile is in the last column or the tile to its right is not a room or secret passage
-                        g2.drawLine(x + TILE_SIZE, y, x + TILE_SIZE, y + TILE_SIZE); // Draw the right border of the room tile
+                    if (r == 0 || (board[r - 1][c] != 1 && board[r - 1][c] != 6))
+                        g2.drawLine(x, y, x + TILE_SIZE, y);
+                    if (r == ROWS - 1 || (board[r + 1][c] != 1 && board[r + 1][c] != 6))
+                        g2.drawLine(x, y + TILE_SIZE, x + TILE_SIZE, y + TILE_SIZE);
+                    if (c == 0 || (board[r][c - 1] != 1 && board[r][c - 1] != 6))
+                        g2.drawLine(x, y, x, y + TILE_SIZE);
+                    if (c == COLS - 1 || (board[r][c + 1] != 1 && board[r][c + 1] != 6))
+                        g2.drawLine(x + TILE_SIZE, y, x + TILE_SIZE, y + TILE_SIZE);
                 }
             }
         }
@@ -312,7 +301,6 @@ public class ClueBoard extends JPanel {
         int clueH = 7 * TILE_SIZE;
         g2.setColor(Color.BLACK);
         g2.drawRect(clueX, clueY, clueW, clueH);
-
         g2.setFont(new Font("Serif", Font.BOLD, 34));
         g2.drawString("\"Clue\"", clueX + 22, clueY + 135);
 
@@ -338,15 +326,24 @@ public class ClueBoard extends JPanel {
         g2.drawString("START", 2, 17 * TILE_SIZE + 16);
         g2.drawString("START", 2, 5 * TILE_SIZE + 16);
 
-        // Highlight available BFS spaces in translucent blue
+        // Highlight available BFS spaces
         g2.setColor(new Color(0, 180, 255, 110));
         for (int[] spot : availableMoves) {
             g2.fillRect(spot[1] * TILE_SIZE, spot[0] * TILE_SIZE, TILE_SIZE, TILE_SIZE);
         }
 
-        // Draw Miss Scarlett
-        if (testPlayer != null) {
-            testPlayer.draw(g2, TILE_SIZE);
+        // Draw all 6 weapons
+        if (weapons != null) {
+            for (WeaponPiece w : weapons) {
+                w.draw(g2, TILE_SIZE);
+            }
+        }
+
+        // Draw all 6 players
+        if (players != null) {
+            for (Player p : players) {
+                p.getPiece().draw(g2, TILE_SIZE);
+            }
         }
     }
 }
