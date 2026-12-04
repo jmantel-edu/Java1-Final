@@ -11,6 +11,7 @@ import javax.swing.JFrame;
  */
 
 public class Main {
+    boolean gameOver = false;
     public static void main(String[] args) {
         JFrame frame = new JFrame("Clue Board Game");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
