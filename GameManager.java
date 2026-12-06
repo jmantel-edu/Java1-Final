@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 public class GameManager {
@@ -24,22 +26,26 @@ public class GameManager {
     
     
     public static final String STORY = """
-    The wealthy owner of Tudor Mansion, Boden "Boddy" Black Jr., has been found dead. 
-    One of the victims is in this very mansion, wandering to find out who... even if it may have been themselves.
+    The wealthy owner of Tudor Mansion, Dr. Boden "Boddy" Black Jr., has been found dead in his mansion.
+    One of the perpetrators is in this very mansion... it could even be you.
     
-    On your turn, you may first roll the die and then move. You may also make an implication (in the room
-    that you're in) or an accusation, but be warned, as you may only accuse once, and failure means elimination!
+    On your turn, you may first roll the dice and then move. You may also make an implication (in the room
+    that you're in) or an accusation.
 
-
+    To solve the mystery or Dr. Black's death, you must deduce the Room, Weapon, and Perpetrator. If you
+    make a wrong accusation, you may not stay in the mansion any longer.
     """;
     
     public static final String[] SUSPECTS = new String[]{"Colonel Mustard", "Mrs. Peacock", "Mrs. White", "Miss Scarlett", "Reverend Green", "Professor Plum"};
     public static final String[] WEAPONS = new String[]{"Candlestick", "Knife", "Lead Pipe", "Revolver", "Rope", "Wrench"};
     public static final String[] ROOMS = new String[]{"Hall", "Study", "Lounge", "Library", "Billiard Room", "Conservatory", "Ballroom", "Dining Room", "Kitchen"};
+    // TODO: Add list of cards
     
     public static String suspect = SUSPECTS[r.nextInt(SUSPECTS.length)];
     public static String weapon = WEAPONS[r.nextInt(WEAPONS.length)];
     public static String room = ROOMS[r.nextInt(ROOMS.length)];
+
+    public static int turnCounter = 0;
 
     public static String command = "";
     public static void takeCommand() {
@@ -58,8 +64,9 @@ public class GameManager {
 
         System.out.println("What'll it be tonight?\r\n" +
                            "1. (Quick Start) Start a game with 6 players\r\n" +
-                           "2. Start a game with 2~5 players\r\n" +
-                           "3. Exit");
+                           "2. Start a game with 2~6 players\r\n" +
+                           "3. View statistics" +
+                           "9. Exit");
 
         while (!(command.equals("1") || command.equals("2") || command.equals("3"))) {
             takeCommandLine();
@@ -68,11 +75,15 @@ public class GameManager {
         if (command.equals("1")) {
             System.out.println("The game will start with all players.");
             players = ALL_PLAYERS;
+            for (Player p : players) {
+                p.setPlaying(true);
+            }
+
         } else if (command.equals("2")) {
             playerSelectLoop:
             while (!command.equals("9")) {
-                Player tempPlayer;
-                System.out.println("Select your players...\r\n" +
+                players = ALL_PLAYERS;
+                System.out.println("Who is participating in the investigation?\r\n" +
                                 "1. Miss Scarlett\r\n" +
                                 "2. Colonel Mustard\r\n" +
                                 "3. Mrs. White\r\n" +
@@ -83,31 +94,27 @@ public class GameManager {
                 );
                 takeCommand();
                 switch (command) {
-                    case "1" -> tempPlayer = PremadePlayers.MISS_SCARLETT;
-                    case "2" -> tempPlayer = PremadePlayers.COLONEL_MUSTARD;
-                    case "3" -> tempPlayer = PremadePlayers.MRS_WHITE;
-                    case "4" -> tempPlayer = PremadePlayers.REVEREND_GREEN;
-                    case "5" -> tempPlayer = PremadePlayers.MRS_PEACOCK;
-                    case "6" -> tempPlayer = PremadePlayers.PROFESSOR_PLUM;
-                    case "9" -> {if (returnEarliestAvailablePlayer() < 2 && returnEarliestAvailablePlayer() != -1) {System.out.println("You don't have enough players!"); continue;} else {break playerSelectLoop;}}                
-                    default -> {System.out.println("Not a valid choice!"); continue;}
+                    case "1" -> players[0].setPlaying(true);
+                    case "2" -> players[1].setPlaying(true);
+                    case "3" -> players[2].setPlaying(true);
+                    case "4" -> players[3].setPlaying(true);
+                    case "5" -> players[4].setPlaying(true);
+                    case "6" -> players[5].setPlaying(true);
+                    case "9" -> {if (amountOfPlayersPlaying() < 2) {System.out.println("You don't have enough players!");} else {System.out.println("Let's begin the investigation with " + amountOfPlayersPlaying() + " players!"); break playerSelectLoop;}}
                 }
 
-                if (returnEarliestAvailablePlayer() == -1) {
-                    System.out.println("You've reached the maximum amount of players! Enter '9' to start the game!");
+                switch (command) {
+                    case "1" -> System.out.println(players[0] + " is on the case!");
+                    case "2" -> System.out.println(players[1] + " is on the case!");
+                    case "3" -> System.out.println(players[2] + " is on the case!");
+                    case "4" -> System.out.println(players[3] + " is on the case!");
+                    case "5" -> System.out.println(players[4] + " is on the case!");
+                    case "6" -> System.out.println(players[5] + " is on the case!");
+                    default -> System.out.println("Not a valid choice!");
                 }
-
-                if (playerExistsInPlayers(tempPlayer)) {
-                    System.out.println("You've already chosen " + tempPlayer.getName() + ".");
-                    continue;
-                }
-
-
-
-                players[returnEarliestAvailablePlayer()] = tempPlayer;
-                System.out.println(tempPlayer.getName() + " is now on the case!");
-
             }
+
+            
         } else if (command.equals("3")) {
             System.exit(0);
         }
@@ -115,10 +122,58 @@ public class GameManager {
 
     }
 
-    public static int turnCounter = 0;
+
 
     public static void gameLoop() {
+        Player currentPlayer = Main.getPlayers().get(getCurrentPlayerIndex(turnCounter));
+        System.out.println("----- TURN " + turnCounter + " -----"
+                         + "It is now " + currentPlayer.getName() + "'s turn.");
+        currentPlayer.getPiece().giveTurn(true);
 
+        command = "";
+
+        while (command != "0") {
+            if (currentPlayer.getPiece().isTurn()) {
+                System.out.println("Move your piece, then select an action."
+                                 + "0. Move on to the next turn"
+                                 + "1. Make an implication"
+                                 + "2. Make an accusation"
+                                 + "3. Use a Clue Card"
+                );
+            } else {
+                System.out.println("Select your next action."
+                                 + "0. Move on to the next turn"
+                                 + "1. Make an implication"
+                                 + "2. Make an accusation"
+                                 + "3. Use a Clue Card"
+                );
+            }
+            if (currentPlayer.getPiece().getDiceManager().shouldDrawClueCard()) {
+                System.out.println("You've drawn a clue card:");
+                // TODO: Give a clue card from the list of clue cards
+            }
+        }
+
+    }
+
+    public static void endGame() {
+
+    }
+
+    public static int getCurrentPlayerIndex(int turn) {
+        int counter = 0;
+        int i = 1;
+        while (i <= turn) {
+            Player p = Main.getPlayers().get(counter % 6);
+            if (p.isPlaying()) {
+                i++;
+                counter++;
+            } else {
+                i++;
+                continue;
+            }
+        }
+        return counter % 6;
     }
 
     public static int returnEarliestAvailablePlayer() {
@@ -142,5 +197,28 @@ public class GameManager {
             }
         }
         return false;
+    }
+
+    public static int amountOfPlayersPlaying() {
+        int amt = 0;
+        for (Player p : players) {
+            if (p.isPlaying()) {
+                amt++;
+            }
+        }
+        return amt;
+    }
+
+    public static ArrayList<Player> playersAsList() {
+        ArrayList<Player> l = new ArrayList<>();
+        for (Player p : players) {
+            if (p == null) {
+                continue;
+            } else {
+                l.add(p);
+            }
+        }
+
+        return l;
     }
 }

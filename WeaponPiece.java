@@ -19,6 +19,10 @@ public class WeaponPiece extends GamePiece {
         move(newRow, newCol);
     }
 
+    public void quickMoveToRoom(String roomName) {
+        // TODO: Implement automatically moving weapon piece based on room name
+    }
+
     public String getCurrentRoom() {
         return currentRoom;
     }

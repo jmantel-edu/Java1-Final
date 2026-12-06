@@ -5,7 +5,8 @@ public class Player {
     private String name;
     private boolean canPlay = true;
     private boolean isTurn = false;
-    public ArrayList<ClueCard> cards = new ArrayList<>();
+    private boolean isPlaying = false; // For NPCs
+    private ArrayList<ClueCard> cards = new ArrayList<>();
 
     public Player(PlayerPiece myPiece, String name) {
         this.myPiece = myPiece;
@@ -38,6 +39,30 @@ public class Player {
         }
     }
 
+        public String getRoom() {
+        if (getRow() >= 0 && getRow() <= 3 && getCol() >= 0 && getCol() <= 6) {
+            return "Study";
+        } else if (getRow() >= 0 && getRow() <= 6 && getCol() >= 9 && getCol() <= 14) {
+            return "Hall";
+        } else if (getRow() >= 0 && getRow() <= 5 && getCol() >= 17 && getCol() <= 23) {
+            return "Lounge";
+        } else if (getRow() >= 6 && getRow() <= 10 && getCol() >= 0 && getCol() <= 5) {
+            return "Library";
+        } else if (getRow() >= 12 && getRow() <= 16 && getCol() >= 0 && getCol() <= 5) {
+            return "Billiard Room";
+        } else if (getRow() >= 19 && getRow() <= 23 && getCol() >= 0 && getCol() <= 5) {
+            return "Conservatory";
+        } else if (getRow() >= 17 && getRow() <= 22 && getCol() >= 8 && getCol() <= 15) {
+            return "Ballroom";
+        } else if (getRow() >= 9 && getRow() <= 14 && getCol() >= 16 && getCol() <= 23) {
+            return "Dining Room";
+        } else if (getRow() >= 18 && getRow() <= 23 && getCol() >= 18 && getCol() <= 23) {
+            return "Kitchen";
+        } else {
+            return "Corridors";
+        }
+    }
+
     public void implicate() {
         
     }
@@ -63,6 +88,10 @@ public class Player {
 
     public ClueCard getCardAt(int index) throws IndexOutOfBoundsException {
         return cards.get(index);
+    }
+
+    public void giveCard(ClueCard c) {
+        cards.add(c);
     }
 
     public PlayerPiece getPiece() {
@@ -106,5 +135,13 @@ public class Player {
 
     public boolean equals(Player p) {
         return p.getName() == name;
+    }
+
+    public void setPlaying(boolean b) {
+        this.isPlaying = b;
+    }
+
+    public boolean isPlaying() {
+        return isPlaying;
     }
 }

@@ -8,6 +8,7 @@ public class PlayerPiece extends GamePiece {
     int[] start = new int[2];
     int[] end = new int[2];
     private boolean isTurn = false;
+    private DiceManager Dice = new DiceManager();
 
     public PlayerPiece(String name, int row, int col, String color) {
         super(name, row, col);
@@ -18,6 +19,11 @@ public class PlayerPiece extends GamePiece {
     public void move(int newRow, int newCol) {
         this.row = newRow;
         this.col = newCol;
+        this.isTurn = false;
+    }
+
+    public DiceManager getDiceManager() {
+        return this.Dice;
     }
 
     // 1. Overloaded method when starting from a room's exit door: {doorRow, doorCol, 1}
@@ -78,7 +84,10 @@ public class PlayerPiece extends GamePiece {
 
     // 2. Standard BFS when starting in a hallway or on a START tile
     public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board) {
-        DiceManager Dice = new DiceManager();
+        if (!isTurn) {
+            return new ArrayList<int[]>(); // Returns an empty list if it's not my turn
+        }
+
         this.path.clear();
         this.visited.clear();
 
@@ -134,6 +143,10 @@ public class PlayerPiece extends GamePiece {
     }
 
     private boolean canMove(int fromR, int fromC, int toR, int toC, int[][] board) {
+        if (!isTurn) {
+            return false;
+        }
+        
         if (toR < 0 || toR >= board.length || toC < 0 || toC >= board[0].length) {
             return false;
         }
