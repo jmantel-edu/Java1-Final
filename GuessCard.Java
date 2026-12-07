@@ -1,13 +1,16 @@
+// GuessCard.java
 import javax.swing.JOptionPane;
 
-public class GuessCard extends Card {
+public class GuessCard extends ClueCard {
     public GuessCard(String name, String description) {
-        super(name, description);
+        super(name, "Action", description);
     }
 
     @Override
     public void performEffect() {
-        JOptionPane.showMessageDialog(null, "You have received a Guess Card!\n" + 
-        "You may make one suggestion immediately.", "Guess Card", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(null,
+            "Guess Card!\nYou may make one suggestion right now from your current space.",
+            getName(), JOptionPane.INFORMATION_MESSAGE);
+        GameManager.handleSuggestion(GameManager.getCurrentPlayer(), true);
     }
 }

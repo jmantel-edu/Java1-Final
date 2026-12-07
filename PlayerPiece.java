@@ -29,7 +29,7 @@ public class PlayerPiece extends GamePiece {
     // 1. Overloaded method when starting from a room's exit door: {doorRow, doorCol, 1}
     public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board, int[] start1) {
         if (!isTurn) {
-            return new ArrayList<int[]>(); // Returns an empty list if it's not my turn
+            return new ArrayList<int[]>();
         }
         this.path.clear();
         this.visited.clear();
@@ -68,7 +68,7 @@ public class PlayerPiece extends GamePiece {
             this.path.remove(this.path.size() - 1);
         }
 
-        // Filter: keep ONLY exact diceRoll tiles OR rooms entered along the way (excluding the starting room tile)
+        // Filter: keep ONLY exact diceRoll tiles OR rooms entered along the way
         ArrayList<int[]> maxMoves = new ArrayList<int[]>();
         for (int[] pos : this.visited) {
             int steps = pos[2];
@@ -85,7 +85,7 @@ public class PlayerPiece extends GamePiece {
     // 2. Standard BFS when starting in a hallway or on a START tile
     public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board) {
         if (!isTurn) {
-            return new ArrayList<int[]>(); // Returns an empty list if it's not my turn
+            return new ArrayList<int[]>();
         }
 
         this.path.clear();
@@ -94,10 +94,6 @@ public class PlayerPiece extends GamePiece {
         this.start = new int[]{this.row, this.col, 0}; // {row, col, steps}
         this.visited.add(this.start);
         this.path.add(0, this.start);
-        diceRoll = Dice.rollDice();
-        System.out.println("Dice 1: " + Dice.getDie1());
-        System.out.println("Dice 2: " + Dice.getDie2());
-        System.out.println("Total Movement: " + Dice.getTotal() + "\n");
 
         while (this.path.size() > 0) {
             int[] curr = this.path.get(this.path.size() - 1);
@@ -120,6 +116,7 @@ public class PlayerPiece extends GamePiece {
                     this.path.add(0, new int[]{r, c - 1, steps + 1});
                     this.visited.add(0, new int[]{r, c - 1, steps + 1});
                 }
+
                 if (canMove(r, c, r, c + 1, board) && !this.checkVisited(r, c + 1)) {
                     this.path.add(0, new int[]{r, c + 1, steps + 1});
                     this.visited.add(0, new int[]{r, c + 1, steps + 1});
@@ -146,7 +143,7 @@ public class PlayerPiece extends GamePiece {
         if (!isTurn) {
             return false;
         }
-        
+
         if (toR < 0 || toR >= board.length || toC < 0 || toC >= board[0].length) {
             return false;
         }

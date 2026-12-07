@@ -1,9 +1,9 @@
-import java.util.Scanner;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-
+import java.util.Scanner;
 import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 
 /**
  * Java 1 Final Project
@@ -14,9 +14,6 @@ import javax.swing.JFrame;
  *  Yusuke Ho
  * 
  */
-
-
-
 public class Main {
 
     public static Scanner sc = new Scanner(System.in); // Use this scanner to collect input at all times!
@@ -31,40 +28,51 @@ public class Main {
     }
 
     private static ArrayList<Player> players;
+    private static ClueBoard boardPanel;
+
+    private static ArrayList<WeaponPiece> weapons = new ArrayList<>(Arrays.asList(
+        new WeaponPiece("Candlestick", 1, 1, "Study"),
+        new WeaponPiece("Knife", 1, 21, "Lounge"),
+        new WeaponPiece("Lead Pipe", 7, 1, "Library"),
+        new WeaponPiece("Revolver", 15, 1, "Billiard Room"),
+        new WeaponPiece("Rope", 10, 21, "Dining Room"),
+        new WeaponPiece("Wrench", 22, 21, "Kitchen")
+    ));
 
     public static ArrayList<Player> getPlayers() {
         return players;
     }
 
-    private static ArrayList<WeaponPiece> weapons = new ArrayList<>(Arrays.asList(
-            new WeaponPiece("Candlestick", 1, 1, "Study"),
-            new WeaponPiece("Knife", 1, 21, "Lounge"),
-            new WeaponPiece("Lead Pipe", 7, 1, "Library"),
-            new WeaponPiece("Revolver", 15, 1, "Billiard Room"),
-            new WeaponPiece("Rope", 10, 21, "Dining Room"),
-            new WeaponPiece("Wrench", 22, 21, "Kitchen")
-        ));
-
     public static ArrayList<WeaponPiece> getWeapons() {
         return weapons;
     }
 
+    public static ClueBoard getBoardPanel() {
+        return boardPanel;
+    }
+
     public static void main(String[] args) {
         GameManager.greetingAndSetupPlayers();
-        JFrame frame = new JFrame("Clue Board Game");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
         players = GameManager.playersAsList();
         Collections.shuffle(players); // Shuffle players for random starting order
+        GameManager.setupDeckAndDeal(players);
 
-    // 2. WeaponPiece ArrayList (placed in 6 distinct rooms, avoiding doors and room labels)
-        
-        frame.add(new ClueBoard(players, weapons));
-        frame.pack();
-        frame.setLocationRelativeTo(null);
-        frame.setVisible(true);
+        boardPanel = new ClueBoard(players, weapons);
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("Clue Board Game");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.add(boardPanel);
+            frame.pack();
+            frame.setLocationRelativeTo(null);
+            frame.setVisible(true);
+        });
 
-        while (true) {
+        while (!GameManager.isGameOver()) {
             GameManager.gameLoop();
         }
+
+        sc.close();
+        System.exit(0);
     }
 }
