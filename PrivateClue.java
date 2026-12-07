@@ -1,13 +1,14 @@
 /*
 Our group has only used resources indicated below that are allowable. Any use of AI
 followed the course AI Use Policy and is documented in our code. The work submitted is
-our group’s, and only our group’s, work.
+our group's, and only our group's, work.
 
 Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
 12/7/2026
 */
 import javax.swing.JOptionPane;
-//AI created this class
+
+// AI Agent: Gemini | How: Generated JOptionPane popup and ClueCard subclass structure | Why: Needed a private clue card subtype | Changes: Connected constructor to unified ClueCard category system and added setter
 public class PrivateClue extends ClueCard {
     private String clue;
 
@@ -23,5 +24,9 @@ public class PrivateClue extends ClueCard {
 
     public String getClue() {
         return clue;
+    }
+
+    public void setClue(String clue) {
+        this.clue = clue;
     }
 }

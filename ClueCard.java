@@ -1,7 +1,7 @@
 /*
 Our group has only used resources indicated below that are allowable. Any use of AI
 followed the course AI Use Policy and is documented in our code. The work submitted is
-our group’s, and only our group’s, work.
+our group's, and only our group's, work.
 
 Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
 12/7/2026
@@ -41,11 +41,23 @@ public class ClueCard implements Comparable<ClueCard> {
         return name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public String getCategory() {
         return category;
     }
 
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
     public String getDescription() {
         return effectDescription;
+    }
+
+    public void setDescription(String effectDescription) {
+        this.effectDescription = effectDescription;
     }
 }

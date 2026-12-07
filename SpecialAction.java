@@ -1,17 +1,16 @@
 /*
 Our group has only used resources indicated below that are allowable. Any use of AI
 followed the course AI Use Policy and is documented in our code. The work submitted is
-our group’s, and only our group’s, work.
+our group's, and only our group's, work.
 
 Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
 12/7/2026
 */
-
-//AI created this class
 import java.util.ArrayList;
 import java.util.Random;
 import javax.swing.JOptionPane;
 
+// AI Agent: Gemini | How: Generated EffectType switch dispatch and GameManager state hooks | Why: Needed special action card effects | Changes: Integrated board repainting, envelope peeks, and added getter/setter
 public class SpecialAction extends ClueCard {
 
     public enum EffectType {
@@ -31,6 +30,14 @@ public class SpecialAction extends ClueCard {
         this.effectType = effectType;
     }
 
+    public EffectType getEffectType() {
+        return effectType;
+    }
+
+    public void setEffectType(EffectType effectType) {
+        this.effectType = effectType;
+    }
+
     @Override
     public void performEffect() {
         Player current = GameManager.getCurrentPlayer();
@@ -46,7 +53,6 @@ public class SpecialAction extends ClueCard {
                 System.out.println("\n--- ALL PLAYERS REVEAL 1 CARD ---");
                 for (Player p : players) {
                     if (!p.isPlaying() || p.getCards().isEmpty()) continue;
-                    // Reveal a standard evidence card if available
                     ClueCard shown = p.getCards().get(rand.nextInt(p.getCards().size()));
                     System.out.println(p.getName() + " reveals: " + shown.getName());
                 }
