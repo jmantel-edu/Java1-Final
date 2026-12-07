@@ -1,3 +1,11 @@
+/*
+Our group has only used resources indicated below that are allowable. Any use of AI
+followed the course AI Use Policy and is documented in our code. The work submitted is
+our group’s, and only our group’s, work.
+
+Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
+12/7/2026
+*/
 public class PremadePlayers {
     //TODO: Properly implement the correct starting spaces for each player
     public static final Player MISS_SCARLETT = new Player(new PlayerPiece("Miss Scarlett", 0, 16, "#FF0B28"), "Miss Scarlett");
