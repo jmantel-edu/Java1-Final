@@ -132,24 +132,37 @@ public class GameManager {
 
         command = "4";
 
+        // Player piece wait loop
         while (command.equals("4")) {
             System.out.println("Move your piece, then press enter in the command line");
             Main.consumeInput();
             takeCommandLine();   
         }
         
+        if (currentPlayer.getPiece().getDiceManager().shouldDrawClueCard()) {
+            System.out.println("You've drawn a clue card:");
+            // TODO: Give a clue card from the list of clue cards
+        }
+
+        // Main Game Loop
         while (command != "0") {
+            int playerIndex = getCurrentPlayerIndex(turnCounter);
             System.out.println("Select your next action."
                                 + "0. Move on to the next turn"
                                 + "1. Make an implication"
                                 + "2. Make an accusation"
                                 + "3. Use a Clue Card"
             );
+
+            if (command.equals("0")) {
+                break;
+            } else if (command.equals("1")) {
+                if (Main.getPlayers().get(playerIndex).getRoom().equals("Corridors")) {
+                    
+                }
             }
-            if (currentPlayer.getPiece().getDiceManager().shouldDrawClueCard()) {
-                System.out.println("You've drawn a clue card:");
-                // TODO: Give a clue card from the list of clue cards
             }
+
         }
 
     public static void endGame() {
