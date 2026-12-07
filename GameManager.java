@@ -130,31 +130,27 @@ public class GameManager {
                          + "It is now " + currentPlayer.getName() + "'s turn.");
         currentPlayer.getPiece().giveTurn(true);
 
-        command = "";
+        command = "4";
 
+        while (command.equals("4")) {
+            System.out.println("Move your piece, then press enter in the command line");
+            Main.consumeInput();
+            takeCommandLine();   
+        }
+        
         while (command != "0") {
-            if (currentPlayer.getPiece().isTurn()) {
-                System.out.println("Move your piece, then select an action."
-                                 + "0. Move on to the next turn"
-                                 + "1. Make an implication"
-                                 + "2. Make an accusation"
-                                 + "3. Use a Clue Card"
-                );
-            } else {
-                System.out.println("Select your next action."
-                                 + "0. Move on to the next turn"
-                                 + "1. Make an implication"
-                                 + "2. Make an accusation"
-                                 + "3. Use a Clue Card"
-                );
+            System.out.println("Select your next action."
+                                + "0. Move on to the next turn"
+                                + "1. Make an implication"
+                                + "2. Make an accusation"
+                                + "3. Use a Clue Card"
+            );
             }
             if (currentPlayer.getPiece().getDiceManager().shouldDrawClueCard()) {
                 System.out.println("You've drawn a clue card:");
                 // TODO: Give a clue card from the list of clue cards
             }
         }
-
-    }
 
     public static void endGame() {
 
