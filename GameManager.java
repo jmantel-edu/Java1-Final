@@ -326,7 +326,10 @@ public class GameManager {
             return;
         }
 
-        System.out.println("You're suggesting that the murder happened in the " + currentRoom + ".");
+        if(!allowHallway) {
+            System.out.println("You're suggesting that the murder happened in the " + currentRoom + ".");
+        }
+
         System.out.print("Suggest Suspect: ");
         String sugSuspect = Main.sc.nextLine().trim();
         System.out.print("Suggest Weapon: ");
