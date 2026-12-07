@@ -1,5 +1,11 @@
-// GuessCard.java
-import javax.swing.JOptionPane;
+/*
+Our group has only used resources indicated below that are allowable. Any use of AI
+followed the course AI Use Policy and is documented in our code. The work submitted is
+our group’s, and only our group’s, work.
+
+Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
+12/7/2026
+*/import javax.swing.JOptionPane;
 
 public class GuessCard extends ClueCard {
     public GuessCard(String name, String description) {
