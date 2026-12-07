@@ -159,7 +159,7 @@ public class GameManager {
             System.exit(0);
         }
     }
-
+    // AI code
     public static void setupDeckAndDeal(ArrayList<Player> activePlayers) {
         ArrayList<ClueCard> suspectList = new ArrayList<>();
         for (String s : SUSPECTS) {
@@ -210,6 +210,8 @@ public class GameManager {
     }
 
     public static void gameLoop() {
+
+        // AI code
         if (amountOfPlayersPlaying() == 0) {
             System.out.println("\nAll detectives have been eliminated! The culprit escaped (" + suspect + " with the " + weapon + " in the " + room + ").");
             gameOver = true;
@@ -221,6 +223,7 @@ public class GameManager {
             advanceTurn();
             return;
         }
+        // End AI code
 
         turnCounter++;
         current.setTurn(true);
@@ -230,7 +233,7 @@ public class GameManager {
         System.out.println("\n================ TURN " + turnCounter + " ================");
         System.out.println("It is now " + current.getName() + "'s turn.");
         current.getStatus();
-
+        // Refactored by AI
         while (!turnDone && !gameOver) {
             System.out.println("\nSelect your action:\r\n" +
                                "1. Roll & Move\r\n" +
@@ -314,11 +317,13 @@ public class GameManager {
         }
     }
 
+    // AI code
     private static void advanceTurn() {
         ArrayList<Player> list = Main.getPlayers();
         currentPlayerIdx = (currentPlayerIdx + 1) % list.size();
     }
 
+    // AI code
     public static void handleSuggestion(Player current, boolean allowHallway) {
         String currentRoom = current.getRoom();
         if (!allowHallway && currentRoom.equals("Corridors")) {
@@ -365,8 +370,16 @@ public class GameManager {
         System.out.println("No one could disprove your suggestion!");
     }
 
+    // AI code, modified by Jordan M.
     private static void handleAccusation(Player current) {
         System.out.println("WARNING: You can only accuse once, and if you're wrong, you're out of the game. Are you sure you want to accuse?"); 
+        takeCommandLine();
+        if (command.toLowerCase().equals("y") || command.toLowerCase().equals("yes")) {
+            System.out.println("Answer these questions to accuse:");
+        } else {
+            System.out.println("Accusation cancelled.");
+            return;
+        }
         System.out.print("It was (who?): ");
         String accSuspect = Main.sc.nextLine().trim();
         System.out.print("With the (what?): ");
