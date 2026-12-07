@@ -1,5 +1,4 @@
-import  
-public class SpecialActionCard extends Card {
+public class SpecialActionCard extends ClueCard {
     private String specialEffect;
 
     public SpecialActionCard(String name, String effectDescription, String specialEffect) {

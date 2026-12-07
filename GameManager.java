@@ -318,6 +318,7 @@ public class GameManager {
             return;
         }
 
+        System.out.println("You're suggesting that the murder happened in the " + currentRoom + ".");
         System.out.print("Suggest Suspect: ");
         String sugSuspect = Main.sc.nextLine().trim();
         System.out.print("Suggest Weapon: ");
@@ -354,12 +355,16 @@ public class GameManager {
     }
 
     private static void handleAccusation(Player current) {
-        System.out.print("Accuse Suspect: ");
+        System.out.println("WARNING: You can only accuse once, and if you're wrong, you're out of the game. Are you sure you want to accuse?"); 
+        System.out.print("It was (who?): ");
         String accSuspect = Main.sc.nextLine().trim();
-        System.out.print("Accuse Weapon: ");
+        System.out.print("With the (what?): ");
         String accWeapon = Main.sc.nextLine().trim();
-        System.out.print("Accuse Room: ");
+        System.out.print("In the (where?): ");
         String accRoom = Main.sc.nextLine().trim();
+
+        System.out.println("You believe it was " + accSuspect + " with the " + accWeapon + " in the " + accRoom + ", is that correct? (Y/N)");
+        
 
         if (accSuspect.equalsIgnoreCase(suspect)
          && accWeapon.equalsIgnoreCase(weapon)
