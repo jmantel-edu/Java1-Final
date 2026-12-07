@@ -1,7 +1,7 @@
 /*
 Our group has only used resources indicated below that are allowable. Any use of AI
 followed the course AI Use Policy and is documented in our code. The work submitted is
-our group’s, and only our group’s, work.
+our group's, and only our group's, work.
 
 Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
 12/7/2026
@@ -13,8 +13,9 @@ public class Player {
     private String name;
     private boolean canPlay = true;
     private boolean isTurn = false;
-    private boolean isPlaying = false; // For NPCs
+    private boolean isPlaying = false;
     private ArrayList<ClueCard> cards = new ArrayList<>();
+    private ArrayList<String> seenCards = new ArrayList<>();
 
     public Player(PlayerPiece myPiece, String name) {
         this.myPiece = myPiece;
@@ -24,30 +25,15 @@ public class Player {
     }
 
     public void getStatus() {
-        if (getRow() >= 0 && getRow() <= 3 && getCol() >= 0 && getCol() <= 6) {
-            System.out.println(name + " is in the Study.");
-        } else if (getRow() >= 0 && getRow() <= 6 && getCol() >= 9 && getCol() <= 14) {
-            System.out.println(name + " is in the Hall.");
-        } else if (getRow() >= 0 && getRow() <= 5 && getCol() >= 17 && getCol() <= 23) {
-            System.out.println(name + " is in the Lounge.");
-        } else if (getRow() >= 6 && getRow() <= 10 && getCol() >= 0 && getCol() <= 5) {
-            System.out.println(name + " is in the Library.");
-        } else if (getRow() >= 12 && getRow() <= 16 && getCol() >= 0 && getCol() <= 5) {
-            System.out.println(name + " is in the Billiard Room.");
-        } else if (getRow() >= 19 && getRow() <= 23 && getCol() >= 0 && getCol() <= 5) {
-            System.out.println(name + " is in the Conservatory.");
-        } else if (getRow() >= 17 && getRow() <= 22 && getCol() >= 8 && getCol() <= 15) {
-            System.out.println(name + " is in the Ballroom.");
-        } else if (getRow() >= 9 && getRow() <= 14 && getCol() >= 16 && getCol() <= 23) {
-            System.out.println(name + " is in the Dining Room.");
-        } else if (getRow() >= 18 && getRow() <= 23 && getCol() >= 18 && getCol() <= 23) {
-            System.out.println(name + " is in the Kitchen.");
-        } else {
+        String rm = getRoom();
+        if (rm.equals("Corridors")) {
             System.out.println(name + " is in the corridors.");
+        } else {
+            System.out.println(name + " is in the " + rm + ".");
         }
     }
 
-        public String getRoom() {
+    public String getRoom() {
         if (getRow() >= 0 && getRow() <= 3 && getCol() >= 0 && getCol() <= 6) {
             return "Study";
         } else if (getRow() >= 0 && getRow() <= 6 && getCol() >= 9 && getCol() <= 14) {
@@ -71,19 +57,38 @@ public class Player {
         }
     }
 
-    public void implicate() {
-        
-    }
-
-    public void accuse() {
-
-    }
-
     public void printCards() {
         System.out.println(name.toUpperCase() + "'S CARDS:");
         for (ClueCard c : cards) {
             System.out.println(c.toString());
         }
+    }
+
+    public void recordSeenCard(String cardName) {
+        if (cardName != null && !seenCards.contains(cardName)) {
+            seenCards.add(cardName);
+        }
+    }
+
+    public ArrayList<String> getSeenCards() {
+        return seenCards;
+    }
+
+    public void printDetectiveNotes() {
+        System.out.println("\n=== " + name.toUpperCase() + "'S DETECTIVE NOTEPAD ===");
+        System.out.print("SUSPECTS: ");
+        for (String s : GameManager.SUSPECTS) {
+            System.out.print((seenCards.contains(s) ? "[X] " : "[ ] ") + s + "  ");
+        }
+        System.out.print("\nWEAPONS:  ");
+        for (String w : GameManager.WEAPONS) {
+            System.out.print((seenCards.contains(w) ? "[X] " : "[ ] ") + w + "  ");
+        }
+        System.out.print("\nROOMS:    ");
+        for (String rm : GameManager.ROOMS) {
+            System.out.print((seenCards.contains(rm) ? "[X] " : "[ ] ") + rm + "  ");
+        }
+        System.out.println("\n([X] = Ruled out via your hand or revealed evidence)");
     }
 
     public String getName() {
@@ -100,6 +105,9 @@ public class Player {
 
     public void giveCard(ClueCard c) {
         cards.add(c);
+        if (!c.getCategory().equals("Action")) {
+            recordSeenCard(c.getName());
+        }
     }
 
     public PlayerPiece getPiece() {
@@ -122,16 +130,6 @@ public class Player {
         this.myPiece.move(row, col);
     }
 
-    public void takeTurn() {
-        if (!canPlay) {
-            System.out.println(name + " cannot play!");
-            return;
-        }
-
-        System.out.println("It's " + name + "'s turn.");
-        
-    }
-
     public boolean isTurn() {
         return isTurn;
     }
@@ -142,7 +140,7 @@ public class Player {
     }
 
     public boolean equals(Player p) {
-        return p.getName() == name;
+        return p != null && p.getName().equals(name);
     }
 
     public void setPlaying(boolean b) {

@@ -6,6 +6,8 @@ our group’s, and only our group’s, work.
 Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
 12/7/2026
 */
+
+//AI created this class
 import java.util.ArrayList;
 import java.util.Random;
 import javax.swing.JOptionPane;

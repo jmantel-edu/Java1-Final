@@ -7,6 +7,7 @@ Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
 12/7/2026
 */
 import java.awt.*;
+// AI was used to design this class and the draw method was created using AI and the rest is human written code but debugged using AI
 
 public class WeaponPiece extends GamePiece {
     private String currentRoom;

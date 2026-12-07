@@ -7,7 +7,7 @@ Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
 12/7/2026
 */
 import javax.swing.JOptionPane;
-
+//AI created this class
 public class PrivateClue extends ClueCard {
     private String clue;
 

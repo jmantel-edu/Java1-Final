@@ -6,6 +6,8 @@ our group’s, and only our group’s, work.
 Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
 12/7/2026
 */
+
+//This entire class is AI except for maybe part of a hashmap but nothing monumental enough to assert human authorship. 
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;

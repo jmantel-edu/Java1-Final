@@ -8,7 +8,7 @@ Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
 */
 import java.awt.*;
 import java.util.ArrayList;
-
+// AI was used to design this class and the draw method was created using AI and the rest is human written code but debugged using AI
 public class PlayerPiece extends GamePiece {
     private String color;
     ArrayList<int[]> path = new ArrayList<int[]>();
@@ -34,7 +34,6 @@ public class PlayerPiece extends GamePiece {
         return this.Dice;
     }
 
-    // 1. Overloaded method when starting from a room's exit door: {doorRow, doorCol, 1}
     public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board, int[] start1) {
         if (!isTurn) {
             return new ArrayList<int[]>();
@@ -42,7 +41,6 @@ public class PlayerPiece extends GamePiece {
         this.path.clear();
         this.visited.clear();
 
-        // Mark the player's current room tile as visited so BFS doesn't step back into the room they just left
         this.visited.add(new int[]{this.row, this.col, 0});
 
         this.visited.add(start1);
@@ -76,7 +74,6 @@ public class PlayerPiece extends GamePiece {
             this.path.remove(this.path.size() - 1);
         }
 
-        // Filter: keep ONLY exact diceRoll tiles OR rooms entered along the way
         ArrayList<int[]> maxMoves = new ArrayList<int[]>();
         for (int[] pos : this.visited) {
             int steps = pos[2];
@@ -90,7 +87,6 @@ public class PlayerPiece extends GamePiece {
         return maxMoves;
     }
 
-    // 2. Standard BFS when starting in a hallway or on a START tile
     public ArrayList<int[]> getAvailableMoves(int diceRoll, int[][] board) {
         if (!isTurn) {
             return new ArrayList<int[]>();
@@ -159,17 +155,14 @@ public class PlayerPiece extends GamePiece {
         int fromTile = board[fromR][fromC];
         int toTile = board[toR][toC];
 
-        // Never expand further once inside a room (1 or 6)
         if (fromTile == 1 || fromTile == 6) {
             return false;
         }
 
-        // Blocked walls (2) and center "Clue" box (4)
         if (toTile == 2 || toTile == 4) {
             return false;
         }
 
-        // Can't cross between hallway (0 or 5) and room (1 or 6) unless using a Door (3)
         boolean fromHall = (fromTile == 0 || fromTile == 5);
         boolean toRoom = (toTile == 1 || toTile == 6);
         if (fromHall && toRoom) {

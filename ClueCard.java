@@ -8,7 +8,7 @@ Jordan Mantel, Darsh Singh, Iremide Omoniyi, Yusuke Ho
 */
 public class ClueCard implements Comparable<ClueCard> {
     private String name;
-    private String category; // "Suspect", "Weapon", "Room", or "Action"
+    private String category;
     private String effectDescription;
 
     public ClueCard(String name, String effectDescription) {

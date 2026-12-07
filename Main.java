@@ -51,6 +51,10 @@ public class Main {
         return players;
     }
 
+    public static void setPlayers(ArrayList<Player> loadedPlayers) {
+        players = loadedPlayers;
+    }
+
     public static ArrayList<WeaponPiece> getWeapons() {
         return weapons;
     }
