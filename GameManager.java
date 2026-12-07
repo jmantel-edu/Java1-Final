@@ -90,6 +90,14 @@ public class GameManager {
         bonusSteps += steps;
     }
 
+    public static int getCurrentPlayerIdx() {
+        return currentPlayerIdx;
+    }
+
+    public static void setCurrentPlayerIdx(int idx) {
+        currentPlayerIdx = idx;
+    }
+
     public static Player getCurrentPlayer() {
         return Main.getPlayers().get(currentPlayerIdx);
     }
@@ -100,65 +108,81 @@ public class GameManager {
         System.out.println("         The Classic Murder Mystery Deduction Game\n");
         System.out.println(STORY);
 
-        System.out.println("What'll it be tonight?\r\n" +
-                           "1. (Quick Start) Start a game with 6 players\r\n" +
-                           "2. Start a game with 2~6 players\r\n" +
-                           "3. Exit");
-
-        while (!(command.equals("1") || command.equals("2") || command.equals("3"))) {
+        while (true) {
+            System.out.println("What'll it be tonight?\r\n" +
+                               "1. (Quick Start) Start a game with 6 players\r\n" +
+                               "2. Start a game with 2~6 players\r\n" +
+                               "3. View Saved User Statistics (users.txt)\r\n" +
+                               "9. Exit");
             System.out.print("> ");
             takeCommandLine();
-        }
 
-        if (command.equals("1")) {
-            System.out.println("The game will start with all 6 players.");
-            players = ALL_PLAYERS;
-            for (Player p : players) {
-                p.setPlaying(true);
-            }
-
-        } else if (command.equals("2")) {
-            players = ALL_PLAYERS;
-            for (Player p : players) {
-                p.setPlaying(false);
-            }
-
-            playerSelectLoop:
-            while (true) {
-                System.out.println("\nWho is participating in the investigation? (" + amountOfPlayersPlaying() + " selected)\r\n" +
-                                   "1. Miss Scarlett\r\n" +
-                                   "2. Colonel Mustard\r\n" +
-                                   "3. Mrs. White\r\n" +
-                                   "4. Reverend Green\r\n" +
-                                   "5. Mrs. Peacock\r\n" +
-                                   "6. Professor Plum\r\n" +
-                                   "\n9. Done Selecting! (minimum 2 players)");
-                System.out.print("> ");
-                takeCommandLine();
-
-                switch (command) {
-                    case "1" -> { players[0].setPlaying(true); System.out.println(players[0].getName() + " is on the case!"); }
-                    case "2" -> { players[1].setPlaying(true); System.out.println(players[1].getName() + " is on the case!"); }
-                    case "3" -> { players[2].setPlaying(true); System.out.println(players[2].getName() + " is on the case!"); }
-                    case "4" -> { players[3].setPlaying(true); System.out.println(players[3].getName() + " is on the case!"); }
-                    case "5" -> { players[4].setPlaying(true); System.out.println(players[4].getName() + " is on the case!"); }
-                    case "6" -> { players[5].setPlaying(true); System.out.println(players[5].getName() + " is on the case!"); }
-                    case "9" -> {
-                        if (amountOfPlayersPlaying() < 2) {
-                            System.out.println("You don't have enough players! Select at least 2.");
-                        } else {
-                            System.out.println("Let's begin the investigation with " + amountOfPlayersPlaying() + " players!");
-                            break playerSelectLoop;
-                        }
-                    }
-                    default -> System.out.println("Not a valid choice!");
+            if (command.equals("1")) {
+                System.out.println("The game will start with all 6 players.");
+                players = ALL_PLAYERS;
+                for (Player p : players) {
+                    p.setPlaying(true);
+                    Save.loginPlayer(p);
                 }
-            }
+                break;
 
-        } else if (command.equals("3")) {
-            System.exit(0);
+            } else if (command.equals("2")) {
+                players = ALL_PLAYERS;
+                for (Player p : players) {
+                    p.setPlaying(false);
+                }
+
+                playerSelectLoop:
+                while (true) {
+                    System.out.println("\nWho is participating in the investigation? (" + amountOfPlayersPlaying() + " selected)\r\n" +
+                                       "1. Miss Scarlett\r\n" +
+                                       "2. Colonel Mustard\r\n" +
+                                       "3. Mrs. White\r\n" +
+                                       "4. Reverend Green\r\n" +
+                                       "5. Mrs. Peacock\r\n" +
+                                       "6. Professor Plum\r\n" +
+                                       "\n9. Done Selecting! (minimum 2 players)");
+                    System.out.print("> ");
+                    takeCommandLine();
+
+                    switch (command) {
+                        case "1" -> { players[0].setPlaying(true); System.out.println(players[0].getName() + " is on the case!"); }
+                        case "2" -> { players[1].setPlaying(true); System.out.println(players[1].getName() + " is on the case!"); }
+                        case "3" -> { players[2].setPlaying(true); System.out.println(players[2].getName() + " is on the case!"); }
+                        case "4" -> { players[3].setPlaying(true); System.out.println(players[3].getName() + " is on the case!"); }
+                        case "5" -> { players[4].setPlaying(true); System.out.println(players[4].getName() + " is on the case!"); }
+                        case "6" -> { players[5].setPlaying(true); System.out.println(players[5].getName() + " is on the case!"); }
+                        case "9" -> {
+                            if (amountOfPlayersPlaying() < 2) {
+                                System.out.println("You don't have enough players! Select at least 2.");
+                            } else {
+                                System.out.println("Let's begin the investigation with " + amountOfPlayersPlaying() + " players!");
+                                for (Player p : players) {
+                                    if (p.isPlaying()) {
+                                        Save.loginPlayer(p);
+                                    }
+                                }
+                                break playerSelectLoop;
+                            }
+                        }
+                        default -> System.out.println("Not a valid choice!");
+                    }
+                }
+                break;
+
+            } else if (command.equals("3")) {
+                Save.printUserLeaderboard();
+
+            } else if (command.equals("9")) {
+                Save.saveAllUsers();
+                System.exit(0);
+
+            } else {
+                System.out.println("Not a valid choice!");
+            }
         }
     }
+
     // AI code
     public static void setupDeckAndDeal(ArrayList<Player> activePlayers) {
         ArrayList<ClueCard> suspectList = new ArrayList<>();
@@ -210,11 +234,10 @@ public class GameManager {
     }
 
     public static void gameLoop() {
-
         // AI code
-        if (amountOfPlayersPlaying() == 0) {
+        if (countActiveDetectives() == 0) {
             System.out.println("\nAll detectives have been eliminated! The culprit escaped (" + suspect + " with the " + weapon + " in the " + room + ").");
-            gameOver = true;
+            endGame();
             return;
         }
 
@@ -231,8 +254,9 @@ public class GameManager {
         boolean turnDone = false;
 
         System.out.println("\n================ TURN " + turnCounter + " ================");
-        System.out.println("It is now " + current.getName() + "'s turn.");
+        System.out.println("It is now " + current.getName() + "'s turn (" + current.getDisplayName() + " | Points: " + current.getPoints() + ").");
         current.getStatus();
+
         // Refactored by AI
         while (!turnDone && !gameOver) {
             System.out.println("\nSelect your action:\r\n" +
@@ -240,72 +264,85 @@ public class GameManager {
                                "2. View / Use Cards\r\n" +
                                "3. Make an implication (Suggestion)\r\n" +
                                "4. Make an accusation\r\n" +
-                               "0. End turn");
+                               "5. View Detective Notepad\r\n" +
+                               "0. End turn\r\n" +
+                               "9. Save & Exit Game");
             System.out.print("> ");
             takeCommandLine();
 
-            switch (command) {
-                case "1" -> {
-                    if (hasMoved) {
-                        System.out.println("You already moved this turn!");
-                        break;
-                    }
-                    DiceManager dm = current.getPiece().getDiceManager();
-                    int roll = dm.rollDice() + bonusSteps;
-                    bonusSteps = 0;
-                    System.out.println("Rolled " + dm.getDie1() + " + " + dm.getDie2() + " = " + roll);
+            try {
+                switch (command) {
+                    case "1" -> {
+                        if (hasMoved) {
+                            throw new InvalidClueActionException("You already moved this turn!");
+                        }
+                        DiceManager dm = current.getPiece().getDiceManager();
+                        int roll = dm.rollDice() + bonusSteps;
+                        bonusSteps = 0;
+                        System.out.println("Rolled " + dm.getDie1() + " + " + dm.getDie2() + " = " + roll);
 
-                    // Draw a Clue/Action card if a 1 was rolled
-                    if (dm.shouldDrawClueCard() && !actionDeck.isEmpty()) {
-                        ClueCard drawn = actionDeck.remove(0);
-                        System.out.println("You rolled a 1 and drew a Clue Card: " + drawn.getName() + "!");
-                        current.giveCard(drawn);
+                        // Draw a Clue/Action card if a 1 was rolled
+                        if (dm.shouldDrawClueCard() && !actionDeck.isEmpty()) {
+                            ClueCard drawn = actionDeck.remove(0);
+                            System.out.println("You rolled a 1 and drew a Clue Card: " + drawn.getName() + "!");
+                            current.giveCard(drawn);
+                        }
+
+                        System.out.println("Click a highlighted blue square on the board to move...");
+                        Main.getBoardPanel().startPlayerMove(current, roll);
+                        while (Main.getBoardPanel().isWaitingForMove()) {
+                            try {
+                                Thread.sleep(50);
+                            } catch (InterruptedException ignored) {}
+                        }
+                        hasMoved = true;
+                        current.getStatus();
                     }
 
-                    System.out.println("Click a highlighted blue square on the board to move...");
-                    Main.getBoardPanel().startPlayerMove(current, roll);
-                    while (Main.getBoardPanel().isWaitingForMove()) {
-                        try {
-                            Thread.sleep(50);
-                        } catch (InterruptedException ignored) {}
-                    }
-                    hasMoved = true;
-                    current.getStatus();
-                }
-
-                case "2" -> {
-                    Collections.sort(current.getCards());
-                    ArrayList<ClueCard> hand = current.getCards();
-                    System.out.println("\n" + current.getName().toUpperCase() + "'S CARDS:");
-                    for (int i = 0; i < hand.size(); i++) {
-                        System.out.println("[" + i + "] " + hand.get(i).toString());
-                    }
-                    System.out.print("Enter card number to activate, or 'b' to go back: ");
-                    String idxStr = Main.sc.nextLine().trim();
-                    if (!idxStr.equalsIgnoreCase("b")) {
-                        try {
-                            int idx = Integer.parseInt(idxStr);
-                            ClueCard chosen = current.getCardAt(idx);
-                            chosen.performEffect();
-                            if (chosen.getCategory().equals("Action")) {
-                                hand.remove(idx);
+                    case "2" -> {
+                        Collections.sort(current.getCards());
+                        ArrayList<ClueCard> hand = current.getCards();
+                        System.out.println("\n" + current.getName().toUpperCase() + "'S CARDS:");
+                        for (int i = 0; i < hand.size(); i++) {
+                            System.out.println("[" + i + "] " + hand.get(i).toString());
+                        }
+                        System.out.print("Enter card number to activate, or 'b' to go back: ");
+                        String idxStr = Main.sc.nextLine().trim();
+                        if (!idxStr.equalsIgnoreCase("b")) {
+                            try {
+                                int idx = Integer.parseInt(idxStr);
+                                ClueCard chosen = current.getCardAt(idx);
+                                chosen.performEffect();
+                                if (chosen.getCategory().equals("Action")) {
+                                    hand.remove(idx);
+                                }
+                            } catch (Exception e) {
+                                System.out.println("Invalid card selection.");
                             }
-                        } catch (Exception e) {
-                            System.out.println("Invalid card selection.");
                         }
                     }
+
+                    case "3" -> handleSuggestion(current, false);
+
+                    case "4" -> {
+                        if (handleAccusation(current)) {
+                            turnDone = true;
+                        }
+                    }
+
+                    case "5" -> current.printDetectiveNotes();
+
+                    case "0" -> turnDone = true;
+
+                    case "9" -> {
+                        turnDone = true;
+                        endGame();
+                    }
+
+                    default -> System.out.println("Not a valid choice!");
                 }
-
-                case "3" -> handleSuggestion(current, false);
-
-                case "4" -> {
-                    handleAccusation(current);
-                    turnDone = true;
-                }
-
-                case "0" -> turnDone = true;
-
-                default -> System.out.println("Not a valid choice!");
+            } catch (InvalidClueActionException e) {
+                System.out.println("Invalid Action: " + e.getMessage());
             }
         }
 
@@ -324,22 +361,43 @@ public class GameManager {
     }
 
     // AI code
+    private static String chooseFromMenu(String label, String[] options) {
+        while (true) {
+            System.out.println("\nChoose " + label + ":");
+            for (int i = 0; i < options.length; i++) {
+                System.out.println((i + 1) + ". " + options[i]);
+            }
+            System.out.print("> ");
+            String input = Main.sc.nextLine().trim();
+            try {
+                int idx = Integer.parseInt(input) - 1;
+                if (idx >= 0 && idx < options.length) {
+                    return options[idx];
+                }
+            } catch (NumberFormatException ignored) {}
+            System.out.println("Invalid number. Enter 1-" + options.length + ".");
+        }
+    }
+
+    // AI code
     public static void handleSuggestion(Player current, boolean allowHallway) {
         String currentRoom = current.getRoom();
         if (!allowHallway && currentRoom.equals("Corridors")) {
-            System.out.println("You must be inside a room to make an implication!");
-            return;
+            throw new InvalidClueActionException(current.getName() + " must be inside a room to make an implication!");
         }
 
-        if(!allowHallway) {
+        if (!allowHallway) {
             System.out.println("You're suggesting that the murder happened in the " + currentRoom + ".");
         }
 
-        System.out.print("Suggest Suspect: ");
-        String sugSuspect = Main.sc.nextLine().trim();
-        System.out.print("Suggest Weapon: ");
-        String sugWeapon = Main.sc.nextLine().trim();
-        String sugRoom = (allowHallway && currentRoom.equals("Corridors")) ? room : currentRoom;
+        String sugSuspect = chooseFromMenu("Suspect", SUSPECTS);
+        String sugWeapon = chooseFromMenu("Weapon", WEAPONS);
+        String sugRoom = (allowHallway && currentRoom.equals("Corridors"))
+            ? chooseFromMenu("Room", ROOMS)
+            : currentRoom;
+
+        System.out.println("\n" + current.getName() + " suggests: " + sugSuspect + " with the " + sugWeapon + " in the " + sugRoom + "!");
+        current.addPoints(10); // Award +10 points for making a suggestion
 
         // Teleport suggested suspect & weapon into the room
         for (Player p : Main.getPlayers()) {
@@ -358,47 +416,79 @@ public class GameManager {
         ArrayList<Player> list = Main.getPlayers();
         for (int offset = 1; offset < list.size(); offset++) {
             Player other = list.get((currentPlayerIdx + offset) % list.size());
+            ArrayList<ClueCard> matches = new ArrayList<>();
             for (ClueCard c : other.getCards()) {
                 if (c.getName().equalsIgnoreCase(sugSuspect)
                  || c.getName().equalsIgnoreCase(sugWeapon)
                  || c.getName().equalsIgnoreCase(sugRoom)) {
-                    System.out.println(other.getName() + " disproves your suggestion by showing: " + c.getName());
-                    return;
+                    matches.add(c);
                 }
+            }
+
+            if (!matches.isEmpty()) {
+                ClueCard shown;
+                if (matches.size() == 1) {
+                    shown = matches.get(0);
+                } else {
+                    System.out.println("\n" + other.getName() + ", choose which card to show " + current.getName() + ":");
+                    for (int i = 0; i < matches.size(); i++) {
+                        System.out.println((i + 1) + ". " + matches.get(i).getName());
+                    }
+                    int pick = 0;
+                    while (true) {
+                        System.out.print("> ");
+                        try {
+                            pick = Integer.parseInt(Main.sc.nextLine().trim()) - 1;
+                            if (pick >= 0 && pick < matches.size()) break;
+                        } catch (NumberFormatException ignored) {}
+                        System.out.println("Enter 1-" + matches.size() + ".");
+                    }
+                    shown = matches.get(pick);
+                }
+
+                System.out.println(other.getName() + " disproves your suggestion by showing: [" + shown.getName() + "]");
+                current.recordSeenCard(shown.getName());
+                return;
             }
         }
         System.out.println("No one could disprove your suggestion!");
     }
 
     // AI code, modified by Jordan M.
-    private static void handleAccusation(Player current) {
-        System.out.println("WARNING: You can only accuse once, and if you're wrong, you're out of the game. Are you sure you want to accuse?"); 
+    private static boolean handleAccusation(Player current) {
+        System.out.println("WARNING: You can only accuse once, and if you're wrong, you're out of the game. Are you sure you want to accuse? (Y/N)");
+        System.out.print("> ");
         takeCommandLine();
-        if (command.toLowerCase().equals("y") || command.toLowerCase().equals("yes")) {
+        if (command.equalsIgnoreCase("y") || command.equalsIgnoreCase("yes")) {
             System.out.println("Answer these questions to accuse:");
         } else {
             System.out.println("Accusation cancelled.");
-            return;
+            return false;
         }
-        System.out.print("It was (who?): ");
-        String accSuspect = Main.sc.nextLine().trim();
-        System.out.print("With the (what?): ");
-        String accWeapon = Main.sc.nextLine().trim();
-        System.out.print("In the (where?): ");
-        String accRoom = Main.sc.nextLine().trim();
+
+        String accSuspect = chooseFromMenu("It was (who?)", SUSPECTS);
+        String accWeapon = chooseFromMenu("With the (what?)", WEAPONS);
+        String accRoom = chooseFromMenu("In the (where?)", ROOMS);
 
         System.out.println("You believe it was " + accSuspect + " with the " + accWeapon + " in the " + accRoom + ", is that correct? (Y/N)");
-        
+        System.out.print("> ");
+        takeCommandLine();
+        if (!(command.equalsIgnoreCase("y") || command.equalsIgnoreCase("yes"))) {
+            System.out.println("Accusation cancelled.");
+            return false;
+        }
 
         if (accSuspect.equalsIgnoreCase(suspect)
          && accWeapon.equalsIgnoreCase(weapon)
          && accRoom.equalsIgnoreCase(room)) {
-            System.out.println("\nCONGRATULATIONS " + current.getName().toUpperCase() + "! You solved Dr. Black's murder!");
+            current.addPoints(100); // Award +100 points for solving the mystery
+            System.out.println("\nCONGRATULATIONS " + current.getName().toUpperCase() + " (" + current.getDisplayName() + ")! You solved Dr. Black's murder! (+100 pts)");
             endGame();
         } else {
             System.out.println("Wrong accusation! " + current.getName() + " may not stay in the mansion any longer.");
             current.setPlaying(false);
         }
+        return true;
     }
 
     public static void teleportPlayerToRoom(Player p, String roomName) {
@@ -447,6 +537,16 @@ public class GameManager {
     public static int amountOfPlayersPlaying() {
         int amt = 0;
         for (Player p : players) {
+            if (p != null && p.isPlaying()) {
+                amt++;
+            }
+        }
+        return amt;
+    }
+
+    private static int countActiveDetectives() {
+        int amt = 0;
+        for (Player p : Main.getPlayers()) {
             if (p != null && p.isPlaying()) {
                 amt++;
             }

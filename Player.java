@@ -17,6 +17,12 @@ public class Player {
     private ArrayList<ClueCard> cards = new ArrayList<>();
     private ArrayList<String> seenCards = new ArrayList<>();
 
+    // User profile tracking fields for users.txt
+    private String userId;
+    private String displayName;
+    private int points;
+    private int sessions;
+
     public Player(PlayerPiece myPiece, String name) {
         this.myPiece = myPiece;
         this.name = name;
@@ -24,12 +30,29 @@ public class Player {
         this.isTurn = false;
     }
 
+    public void setUserProfile(String userId, String displayName, int points, int sessions) {
+        this.userId = userId;
+        this.displayName = displayName;
+        this.points = points;
+        this.sessions = sessions;
+    }
+
+    public String getUserId() { return userId; }
+    public String getDisplayName() { return displayName != null ? displayName : name; }
+    public int getPoints() { return points; }
+    public int getSessions() { return sessions; }
+
+    public void addPoints(int amount) {
+        this.points += amount;
+        Save.syncPlayer(this);
+    }
+
     public void getStatus() {
         String rm = getRoom();
         if (rm.equals("Corridors")) {
-            System.out.println(name + " is in the corridors.");
+            System.out.println(name + " (" + getDisplayName() + ") is in the corridors.");
         } else {
-            System.out.println(name + " is in the " + rm + ".");
+            System.out.println(name + " (" + getDisplayName() + ") is in the " + rm + ".");
         }
     }
 

@@ -64,6 +64,7 @@ public class Main {
     }
 
     public static void main(String[] args) {
+        Save.loadAllUsers();
         GameManager.greetingAndSetupPlayers();
 
         players = GameManager.playersAsList();
@@ -84,6 +85,7 @@ public class Main {
             GameManager.gameLoop();
         }
 
+        Save.saveAllUsers();
         sc.close();
         System.exit(0);
     }
